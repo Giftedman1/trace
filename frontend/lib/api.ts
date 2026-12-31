@@ -59,6 +59,7 @@ export type Meta = {
   user: User;
   demo: boolean;
   publicDemo?: boolean;
+  sandbox?: boolean;
   mixed?: boolean;
 };
 

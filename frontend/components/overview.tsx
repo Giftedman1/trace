@@ -73,7 +73,7 @@ export function Overview({ meta, filters, setFilters }: { meta: Meta; filters: F
     <PageHeading title="Overview" description="Track disbursements, reconcile records and monitor outstanding cases." actions={
       <><a className="btn" href="#/reports"><ArrowDownToLine size={17}/> Export report</a>{meta.user.role === 'administrator' && <a className="btn primary" href="#/reconciliation"><GitCompareArrows size={17}/> Review reconciliation</a>}</>
     }/>
-    <div className="programme-strip"><div className="programme-icon"><Globe2 size={19}/></div><div><strong>{meta.programme.name}</strong><span>{meta.organisation}</span></div><span className="programme-period"><CalendarDays size={16}/>{range}</span>{meta.demo && <Pill tone={meta.mixed ? 'amber' : 'green'}>{meta.mixed ? 'Synthetic and imported records' : 'Synthetic data'}</Pill>}</div>
+    <div className="programme-strip"><div className="programme-icon"><Globe2 size={19}/></div><div><strong>{meta.programme.name}</strong><span>{meta.organisation}</span></div><span className="programme-period"><CalendarDays size={16}/>{range}</span>{meta.demo && <Pill tone={meta.mixed ? 'amber' : 'green'}>{meta.sandbox ? 'Temporary uploaded test data' : meta.mixed ? 'Synthetic and imported records' : 'Synthetic data'}</Pill>}</div>
     <FilterBar meta={meta} value={filters} onChange={setFilters}/>
     {dashboard.error && <ErrorBanner message={dashboard.error} retry={dashboard.reload}/>}
     {dashboard.loading && <Loading text="Calculating dashboard metrics…"/>}

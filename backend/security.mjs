@@ -45,7 +45,7 @@ export function readSession(db, request) {
   const tokenHash = digest(token);
   const row = db.prepare(`SELECT s.workspace, s.username, s.role, w.synthetic FROM sessions s
     JOIN workspaces w ON w.id = s.workspace WHERE s.token_hash = ? AND s.expires_at > ?`).get(tokenHash, Date.now());
-  return row ? { ...row, demo: Boolean(row.synthetic), tokenHash } : null;
+  return row ? { ...row, demo: Boolean(row.synthetic), sandbox: Boolean(row.synthetic) && row.workspace.startsWith('sandbox-'), tokenHash } : null;
 }
 
 export function setSession(db, response, user, secureCookie, lifetimeMs = durationMs) {

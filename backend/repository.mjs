@@ -62,7 +62,7 @@ export function createWorkspace(db, user, size) {
   return atomic(db, () => {
     const stamp = now();
     const inserted = db.prepare('INSERT OR IGNORE INTO workspaces VALUES (?, ?, ?)').run(user.workspace, Number(user.demo), stamp);
-    if (!inserted.changes || !user.demo) return;
+    if (!inserted.changes || !user.demo || user.sandbox) return;
     const data = generateDataset({ size });
     for (const kind of Object.keys(sourceKeys)) {
       const batch = `synthetic-${kind}`;
@@ -125,7 +125,7 @@ export function caseView(row, user, referenceDate = now(), workspaceMixed = fals
     transactionIds: record.transaction_ids, confirmationIds: record.confirmation_ids, complaintIds: record.complaint_ids,
     candidates: record.candidates, occurredAt: record.occurred_at, status: row.status,
     active: Boolean(row.active), assignee: row.assignee, ageDays: age,
-    createdAt: row.created_at, updatedAt: row.updated_at, synthetic: user.demo && !workspaceMixed,
+    createdAt: row.created_at, updatedAt: row.updated_at, synthetic: user.demo && !user.sandbox && !workspaceMixed,
     hasAnalysis: Boolean(row.has_analysis), ...priority,
   };
 }

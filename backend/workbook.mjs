@@ -1,17 +1,19 @@
 import { crc32, inflateRawSync } from 'node:zlib';
+import XLSX from 'xlsx';
 
 const maxXml = 48 * 1024 * 1024;
 
 // Read only named workbook XML parts in memory. No paths are written to disk.
-function openZip(buffer) {
+function openZip(buffer, sandbox) {
   const signature = Buffer.from([0x50, 0x4b, 0x05, 0x06]);
   const end = buffer.lastIndexOf(signature);
   if (end < 0 || end + 22 > buffer.length || buffer.readUInt16LE(end + 4) || buffer.readUInt16LE(end + 6)) {
     throw new Error('Unsupported workbook archive.');
   }
   const entries = buffer.readUInt16LE(end + 10);
-  if (entries > 500 || buffer.readUInt16LE(end + 8) !== entries) throw new Error('Invalid workbook archive directory.');
+  if (entries > (sandbox ? 80 : 500) || buffer.readUInt16LE(end + 8) !== entries) throw new Error('Invalid workbook archive directory.');
   const parts = new Map();
+  let declaredSize = 0;
   let cursor = buffer.readUInt32LE(end + 16);
   for (let index = 0; index < entries; index += 1) {
     if (cursor + 46 > end || buffer.readUInt32LE(cursor) !== 0x02014b50) throw new Error('Invalid workbook archive entry.');
@@ -20,6 +22,11 @@ function openZip(buffer) {
     if (next > end) throw new Error('Invalid workbook archive directory.');
     const name = buffer.toString('utf8', cursor + 46, cursor + 46 + nameLength);
     if (parts.has(name)) throw new Error('Duplicate workbook entry.');
+    if (sandbox && /(?:vba|externalLinks|embeddings|activeX|macrosheets|connections\.xml)/i.test(name)) {
+      throw new Error('Macros, embedded objects and external workbook links are unsupported.');
+    }
+    declaredSize += buffer.readUInt32LE(cursor + 24);
+    if (sandbox && declaredSize > 8 * 1024 * 1024) throw new Error('Expanded workbook exceeds 8 MB.');
     parts.set(name, {
       method: buffer.readUInt16LE(cursor + 10), encrypted: Boolean(buffer.readUInt16LE(cursor + 8) & 1),
       checksum: buffer.readUInt32LE(cursor + 16), size: buffer.readUInt32LE(cursor + 20),
@@ -42,7 +49,7 @@ function openZip(buffer) {
     const xml = entry.method === 8 ? inflateRawSync(bytes, { maxOutputLength: Math.max(1, entry.expanded) }) : bytes;
     if (xml.length !== entry.expanded || crc32(xml) !== entry.checksum) throw new Error('Workbook integrity check failed.');
     const text = new TextDecoder('utf-8', { fatal: true }).decode(xml);
-    if (/<!\s*(DOCTYPE|ENTITY)\b/i.test(text)) throw new Error('External XML declarations are not supported.');
+    if (/<!\s*(DOCTYPE|ENTITY)\b/i.test(text) || (sandbox && /TargetMode\s*=\s*['"]External['"]/i.test(text))) throw new Error('External XML declarations and relationships are unsupported.');
     return text;
   };
 }
@@ -65,9 +72,10 @@ function richText(xml) {
   return [...xml.matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map(match => decodeXml(match[1])).join('');
 }
 
-export function readWorkbook(buffer, rowLimit) {
-  const get = openZip(buffer);
+export function readWorkbook(buffer, rowLimit, { sandbox = false, columnLimit = 75 } = {}) {
+  const get = openZip(buffer, sandbox);
   const workbook = get('xl/workbook.xml');
+  if (sandbox && [...workbook.matchAll(/<sheet\b/g)].length !== 1) throw new Error('Use a workbook with one worksheet.');
   const relations = get('xl/_rels/workbook.xml.rels');
   const firstSheet = workbook.match(/<sheet\b([^>]*)>/)?.[1];
   if (!firstSheet) throw new Error('The workbook has no worksheets.');
@@ -78,7 +86,41 @@ export function readWorkbook(buffer, rowLimit) {
   if (!/^xl\/worksheets\/[A-Za-z0-9_.-]+\.xml$/.test(sheetName)) throw new Error('Unsupported worksheet location.');
   const sheet = get(sheetName);
   if (!sheet) throw new Error('The first worksheet could not be read.');
-  const strings = [...get('xl/sharedStrings.xml').matchAll(/<si\b[^>]*>([\s\S]*?)<\/si>/g)].map(match => richText(match[1]));
+  const sharedStrings = get('xl/sharedStrings.xml');
+  if (sandbox) {
+    if (/<(?:[\w.-]+:)?f(?:\s|>|\/)/i.test(sheet)) throw new Error('Replace worksheet formulas with values before importing.');
+    // Pass only the inspected parts to the parser. Unknown ZIP entries are never inflated by SheetJS.
+    const contents = get('[Content_Types].xml');
+    const mainPart = [...contents.matchAll(/<Override\b([^>]*)>/g)].find(match => attribute(match[1], 'PartName') === '/xl/workbook.xml');
+    if (!mainPart || attribute(mainPart[1], 'ContentType') !== 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml') {
+      throw new Error('Use a standard XLSX workbook without macros.');
+    }
+    const vetted = {
+      '_rels/.rels': get('_rels/.rels'), 'xl/workbook.xml': workbook, 'xl/_rels/workbook.xml.rels': relations,
+      [sheetName]: sheet, 'xl/sharedStrings.xml': sharedStrings,
+    };
+    const manifest = contents.replace(/<Override\b[^>]*\/>/g, part => Object.hasOwn(vetted, attribute(part, 'PartName').slice(1)) ? part : '');
+    const workbookData = XLSX.read(createZip({ '[Content_Types].xml': manifest, ...vetted }),
+      { type: 'buffer', sheetRows: rowLimit + 1, cellHTML: false, cellStyles: false });
+    const worksheet = workbookData.Sheets[workbookData.SheetNames[0]];
+    if (!worksheet?.['!ref']) return [];
+    const bounds = XLSX.utils.decode_range(worksheet['!fullref'] ?? worksheet['!ref']);
+    if (bounds.e.r >= rowLimit || bounds.e.c >= columnLimit) throw new Error(`Use at most ${rowLimit - 1} data rows and ${columnLimit} columns in the first worksheet.`);
+    const rows = [];
+    for (let row = 0; row <= bounds.e.r; row++) {
+      const fields = [];
+      for (let column = 0; column <= bounds.e.c; column++) {
+        const cell = worksheet[XLSX.utils.encode_cell({ r: row, c: column })];
+        const value = String(cell?.v ?? '');
+        if (cell?.f || value.length > 10_000) throw new Error('Use values up to 10,000 characters and remove formulas.');
+        fields.push(value);
+      }
+      while (row !== 0 && fields.at(-1) === '') fields.pop();
+      if (fields.some(value => value.trim())) rows.push(Object.defineProperty(fields, 'sourceRow', { value: row + 1 }));
+    }
+    return rows;
+  }
+  const strings = [...sharedStrings.matchAll(/<si\b[^>]*>([\s\S]*?)<\/si>/g)].map(match => richText(match[1]));
   const rows = [];
   let rowNumber = 0;
   for (const [, rowAttributes, cells] of sheet.matchAll(/<row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/row>)/g)) {
@@ -87,7 +129,7 @@ export function readWorkbook(buffer, rowLimit) {
     for (const [, attributes, content] of (cells ?? '').matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
       const column = attribute(attributes, 'r').match(/^[A-Z]+/)?.[0];
       const offset = column ? [...column].reduce((number, letter) => number * 26 + letter.charCodeAt(0) - 64, 0) - 1 : row.length;
-      if (offset >= 75) throw new Error('Worksheets can have at most 75 columns.');
+      if (offset >= columnLimit) throw new Error(`Worksheets can have at most ${columnLimit} columns.`);
       if (/<f(?:\s|>|\/)/.test(content ?? '')) throw new Error('Replace worksheet formulas with values before importing.');
       const type = attribute(attributes, 't');
       const raw = decodeXml(content?.match(/<v\b[^>]*>([\s\S]*?)<\/v>/)?.[1] ?? '');
@@ -109,7 +151,7 @@ function escapeXml(value) {
   return String(value).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/[&<>"']/g, character => escaped[character]);
 }
 
-function createZip(parts) {
+export function createZip(parts) {
   const local = [], central = [];
   let offset = 0;
   for (const [name, value] of Object.entries(parts)) {

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { api, messageOf, parameters, pretty, useApi, type Dashboard, type Filters, type Meta } from '../lib/api';
 import { Overview } from './overview';
 import { InvestigationDetail, Investigations } from './investigations';
-import { DataSources } from './data-sources';
+import { DataSources, SampleDownloads } from './data-sources';
 import { AuditLog, Evaluation, Reconciliation, Reports, Settings, Transactions } from './operations';
 import { Empty, ErrorBanner, Loading, Status } from './ui';
 
@@ -46,7 +46,7 @@ export function TraceWorkspace() {
   let id: string | undefined = rawId;
   try { id = rawId ? decodeURIComponent(rawId) : rawId; } catch { id = undefined; }
   const visibleNav = navigation.filter(item => !item.hiddenFor?.includes(meta.data?.user.role ?? '') &&
-    !(meta.data?.publicDemo && ['data-sources', 'settings'].includes(item.key)));
+    !(meta.data?.publicDemo && (item.key === 'settings' || (item.key === 'data-sources' && !meta.data.sandbox))));
   const active = visibleNav.find(item => item.key === page);
   const urlQuery = new URLSearchParams(query);
 
@@ -67,7 +67,7 @@ export function TraceWorkspace() {
     case 'reconciliation': screen = <Reconciliation meta={data}/>; break;
     case 'investigations': screen = id ? <InvestigationDetail key={id} id={id} meta={data}/> : <Investigations key={hash} {...properties} initial={urlQuery}/>; break;
     case 'transactions': screen = <Transactions key={hash} {...properties} initial={urlQuery}/>; break;
-    case 'data-sources': screen = <DataSources reloadMeta={meta.reload}/>; break;
+    case 'data-sources': screen = <DataSources reloadMeta={meta.reload} sandbox={data.sandbox}/>; break;
     case 'reports': screen = <Reports {...properties}/>; break;
     case 'evaluation': screen = <Evaluation/>; break;
     case 'audit': screen = <AuditLog meta={data}/>; break;
@@ -82,7 +82,7 @@ export function TraceWorkspace() {
       <div className="sidebar-brand"><a href="#/" aria-label="Trace overview" onClick={() => setMobileNav(false)}><Logo/></a><button className="mobile-close" aria-label="Close navigation menu" onClick={() => setMobileNav(false)}><X size={21}/></button></div>
       <div className="sidebar-nav-title">Workspace</div>
       <nav aria-label="Workspace">{visibleNav.map(({ key, label, icon: Icon }) => <a href={`#/${key}`} key={key} onClick={() => setMobileNav(false)} aria-current={page === key ? 'page' : undefined}><Icon size={18}/><span>{label}</span>{page === key && <span className="nav-indicator"/>}</a>)}</nav>
-      <div className="sidebar-bottom"><span className="workspace-avatar"><ShieldCheck size={18}/></span><div><strong>{data.demo ? 'Demo workspace' : 'Private workspace'}</strong><span>{data.demo ? 'Isolated session' : 'Signed in'}</span></div></div>
+      <div className="sidebar-bottom"><span className="workspace-avatar"><ShieldCheck size={18}/></span><div><strong>{data.sandbox ? 'File sandbox' : data.demo ? 'Demo workspace' : 'Private workspace'}</strong><span>{data.demo ? 'Isolated session' : 'Signed in'}</span></div></div>
     </aside>
     <div className="app-main">
       <Topbar meta={data} filters={filters} setFilters={setFilters} page={active?.label ?? 'Workspace'} openNav={() => setMobileNav(true)} navOpen={mobileNav} onSignOut={signOut}/>
@@ -143,7 +143,7 @@ function Landing({ onEntered, demoEnabled, publicDemo }: { onEntered: () => void
   const [error, setError] = useState('');
   async function enter(mode: 'demo' | 'login', body: object) {
     setBusy(mode); setError('');
-    try { await api(`auth/${mode}`, { body }); window.location.hash = '#/'; onEntered(); }
+    try { await api(`auth/${mode}`, { body }); window.location.hash = 'mode' in body && body.mode === 'sandbox' ? '#/data-sources' : '#/'; onEntered(); }
     catch (reason) { setError(messageOf(reason)); } finally { setBusy(''); }
   }
   return <main className="landing">
@@ -151,9 +151,11 @@ function Landing({ onEntered, demoEnabled, publicDemo }: { onEntered: () => void
     <div className="landing-access"><div className="landing-card">
       <h2>{publicDemo ? 'Try TRACE' : 'Access your workspace'}</h2><p>{publicDemo ? 'Explore 420 synthetic beneficiaries across six payment cycles. Changes are temporary. Use fictional details in any notes.' :
         demoEnabled ? 'Sign in with a configured account or explore the synthetic demonstration.' : 'Sign in with your configured account.'}</p>
-      {demoEnabled && <><button className="btn primary demo-entry" disabled={Boolean(busy)} onClick={() => enter('demo', {})}><ListChecks size={18}/> {busy === 'demo' ? 'Opening demo…' : 'Enter demo'}</button>
+      {demoEnabled && <><button className="btn primary demo-entry" disabled={Boolean(busy)} onClick={() => enter('demo', publicDemo ? { mode: 'sample' } : {})}><ListChecks size={18}/> {busy === 'demo' ? 'Opening demo…' : publicDemo ? 'Explore sample data' : 'Enter demo'}</button>
+      {publicDemo && <button className="btn demo-entry" disabled={Boolean(busy)} onClick={() => enter('demo', { mode: 'sandbox' })}>Test with your own files</button>}
       {!publicDemo && <div className="landing-divider"><span/> or sign in <span/></div>}</>}
       {publicDemo && <p><a className="record-link" href={demoVideo}>Watch the product video with live local Qwen</a></p>}
+      {publicDemo && <details><summary>Download sample data</summary><SampleDownloads/></details>}
       {!publicDemo && <form className="action-form" onSubmit={event => { event.preventDefault(); const form = new FormData(event.currentTarget); void enter('login', { username: form.get('username'), password: form.get('password') }); }}>
         <label className="field"><span>Username</span><input name="username" type="text" autoComplete="username" required/></label>
         <label className="field"><span>Password</span><input name="password" type="password" autoComplete="current-password" required/></label>

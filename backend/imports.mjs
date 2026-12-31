@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { parse as parseCsv } from 'csv-parse/sync';
 import { sourceKeys } from './store.mjs';
 import { readWorkbook } from './workbook.mjs';
 
@@ -11,6 +12,8 @@ export const importKinds = {
 };
 
 export const maxUpload = 12 * 1024 * 1024;
+export const sandboxUpload = 2 * 1024 * 1024;
+export const sandboxRows = 1000;
 export const maxRows = 70_000;
 const idFormat = /^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,79}$/;
 const cycles = /^20\d\d-(0[1-9]|1[0-2])$/;
@@ -33,13 +36,13 @@ export function amountString(minor) {
   return `${minor < 0 ? '-' : ''}${Math.floor(absolute / 100)}.${String(absolute % 100).padStart(2, '0')}`;
 }
 
-export function readCsv(buffer) {
+export function readCsv(buffer, rowLimit = maxRows, columnLimit = 75) {
   const source = new TextDecoder('utf-8', { fatal: true }).decode(buffer);
   if (source.includes('\u0000')) throw new Error('CSV must be UTF-8 text.');
   const rows = [];
   let row = [], cell = '', quoted = false, closed = false, line = 1, sourceRow = 1;
   const endCell = () => {
-    if (row.length >= 75) throw new Error('Files can have at most 75 columns.');
+    if (row.length >= columnLimit) throw new Error(`Files can have at most ${columnLimit} columns.`);
     row.push(cell);
     cell = '';
     closed = false;
@@ -50,7 +53,7 @@ export function readCsv(buffer) {
       Object.defineProperty(row, 'sourceRow', { value: sourceRow });
       rows.push(row);
     }
-    if (rows.length > maxRows + 1) throw new Error(`Files can have at most ${maxRows} data rows.`);
+    if (rows.length > rowLimit + 1) throw new Error(`Files can have at most ${rowLimit} data rows.`);
     row = [];
   };
   for (let index = 0; index < source.length; index += 1) {
@@ -77,6 +80,24 @@ export function readCsv(buffer) {
   if (quoted) throw new Error('CSV contains an unclosed quoted field.');
   if (row.length || cell || closed) endRow();
   return rows;
+}
+
+function readSandboxCsv(buffer, rowLimit, columnLimit) {
+  const text = new TextDecoder('utf-8', { fatal: true }).decode(buffer);
+  if (text.includes('\u0000')) throw new Error('CSV must be UTF-8 text.');
+  let dataRows = 0;
+  let previousLine = 0;
+  return parseCsv(text, {
+    bom: true, info: true, relax_column_count: true, max_record_size: 40_000, skip_empty_lines: true,
+    on_record({ record, info }) {
+      const row = previousLine + 1;
+      previousLine = info.lines;
+      if (!record.some(value => value.trim())) return null;
+      if (++dataRows > rowLimit + 1) throw new Error(`Files can have at most ${rowLimit} data rows.`);
+      if (record.length > columnLimit || record.some(value => value.length > 10_000)) throw new Error(`Use at most ${columnLimit} columns and 10,000 characters per field.`);
+      return Object.defineProperty(record, 'sourceRow', { value: row });
+    },
+  });
 }
 
 function normalizeKind(kind) {
@@ -168,17 +189,25 @@ function detectType(values) {
   return 'text';
 }
 
-export function parseImport(input, source) {
+export function parseImport(input, source, { sandbox = false } = {}) {
   const kind = getImportKind(input.kind);
-  const filename = String(input.filename ?? '').split(/[\\/]/).at(-1).slice(0, 180);
-  if (!/\.(csv|xlsx)$/i.test(filename) || typeof input.content !== 'string' || input.content.length > Math.ceil(maxUpload / 3) * 4 || !/^[A-Za-z0-9+/]*={0,2}$/.test(input.content)) {
-    throw appError(400, 'Upload a CSV or XLSX file no larger than 12 MB.');
+  const filename = String(input.filename ?? '').split(/[\\/]/).at(-1).replace(/[\x00-\x1f\x7f]/g, '_').slice(0, 180);
+  const uploadLimit = sandbox ? sandboxUpload : maxUpload;
+  const rowLimit = sandbox ? sandboxRows : maxRows;
+  const columnLimit = sandbox ? 40 : 75;
+  const sizeMessage = `Upload a CSV or XLSX file no larger than ${uploadLimit / 1024 ** 2} MB.`;
+  if (!/\.(csv|xlsx)$/i.test(filename) || typeof input.content !== 'string' || input.content.length > Math.ceil(uploadLimit / 3) * 4 || !/^[A-Za-z0-9+/]*={0,2}$/.test(input.content)) {
+    throw appError(400, sizeMessage);
   }
   const buffer = Buffer.from(input.content, 'base64');
+  if (!buffer.length || buffer.length > uploadLimit) throw appError(400, sizeMessage);
   const spreadsheet = /\.xlsx$/i.test(filename);
   let table;
-  try { table = spreadsheet ? readWorkbook(buffer, maxRows + 1) : readCsv(buffer); }
-  catch (error) { throw appError(422, `Unable to read ${spreadsheet ? 'XLSX' : 'CSV'}: ${error.message}`); }
+  try { table = spreadsheet ? readWorkbook(buffer, rowLimit + 1, { sandbox, columnLimit }) : sandbox ? readSandboxCsv(buffer, rowLimit, columnLimit) : readCsv(buffer); }
+  catch (error) {
+    const message = sandbox && typeof error.code === 'string' ? 'Check the UTF-8 encoding, delimiters, quotation marks and row lengths.' : error.message;
+    throw appError(422, `Unable to read ${spreadsheet ? 'XLSX' : 'CSV'}: ${message}`);
+  }
   const [heading = [], ...records] = table;
   const columns = Array.from(heading, value => String(value ?? '').trim());
   const canonicalHeaders = columns.map(name => name.toLowerCase().replace(/[ -]/g, '_'));

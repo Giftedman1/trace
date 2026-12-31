@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { appError, parseImport, csvText } from './imports.mjs';
+import { appError, parseImport, csvText, getImportKind, sandboxRows } from './imports.mjs';
 import { addEvent, audit, closed, getCase, now, statuses } from './repository.mjs';
 import { atomic, fetchSources, saveSources, sourceKeys } from './store.mjs';
 import { requireRole } from './security.mjs';
@@ -10,11 +10,16 @@ function previewView(id, createdAt, data, duplicate = false) {
 }
 
 export function createPreview(db, user, input) {
-  const parsed = parseImport(input, fetchSources(db, user.workspace));
+  const source = fetchSources(db, user.workspace);
+  const replace = user.sandbox && input.replace === true;
+  const kind = getImportKind(input.kind);
+  if (replace) source[kind] = [];
+  const parsed = { ...parseImport(input, source, { sandbox: user.sandbox }), replace };
   const id = randomUUID(), createdAt = now();
   const duplicate = Boolean(db.prepare('SELECT 1 FROM import_batches WHERE workspace = ? AND kind = ? AND checksum = ? AND committed_at IS NOT NULL')
     .get(user.workspace, parsed.kind, parsed.checksum));
   atomic(db, () => {
+    if (user.sandbox) db.prepare('DELETE FROM import_batches WHERE workspace = ? AND committed_at IS NULL').run(user.workspace);
     db.prepare(`DELETE FROM import_batches WHERE workspace = ? AND committed_at IS NULL AND id NOT IN (
       SELECT id FROM import_batches WHERE workspace = ? AND committed_at IS NULL ORDER BY created_at DESC, rowid DESC LIMIT 4)`)
       .run(user.workspace, user.workspace);
@@ -22,6 +27,27 @@ export function createPreview(db, user, input) {
       .run(user.workspace, id, parsed.kind, parsed.checksum, parsed.filename, createdAt, JSON.stringify(parsed));
   });
   return previewView(id, createdAt, parsed, duplicate);
+}
+
+function clearSandboxSource(db, user, kind) {
+  db.prepare('DELETE FROM source_records WHERE workspace = ? AND kind = ?').run(user.workspace, kind);
+  db.prepare('DELETE FROM import_batches WHERE workspace = ? AND (kind = ? OR committed_at IS NULL)').run(user.workspace, kind);
+  resetSandboxResults(db, user);
+}
+
+function resetSandboxResults(db, user) {
+  for (const table of ['reviewed_links', 'case_events', 'investigation_cases', 'reconciliation_runs']) {
+    db.prepare(`DELETE FROM ${table} WHERE workspace = ?`).run(user.workspace);
+  }
+  db.prepare("DELETE FROM audit_logs WHERE workspace = ? AND entity = 'case'").run(user.workspace);
+}
+
+export function deleteSandboxSource(db, user, kind) {
+  return atomic(db, () => {
+    clearSandboxSource(db, user, getImportKind(kind));
+    audit(db, user, 'import.source_deleted', 'source', kind);
+    return { success: true };
+  });
 }
 
 function findImport(db, user, id) {
@@ -39,8 +65,16 @@ export function commitImport(db, user, id) {
       .get(user.workspace, row.kind, row.checksum);
     if (previous) throw appError(409, 'This exact file was already imported.');
     if (!data.accepted.length || data.missing.length) throw appError(422, 'Resolve the preview errors before importing records.');
+    if (data.replace && data.rejected.length) throw appError(422, 'Correct all rejected rows before replacing a source.');
     const current = db.prepare('SELECT COUNT(*) AS tally FROM source_records WHERE workspace = ? AND kind = ?').get(user.workspace, row.kind).tally;
-    if (current + data.accepted.length > 200_000) throw appError(422, 'This workspace reached the 200,000 records per source limit.');
+    const limit = user.sandbox ? sandboxRows : 200_000;
+    if ((data.replace ? 0 : current) + data.accepted.length > limit) throw appError(422, `This workspace reached the ${limit} records per source limit.`);
+    if (user.sandbox) {
+      const changes = db.prepare("SELECT count(*) AS tally FROM audit_logs WHERE workspace = ? AND action = 'import.committed'").get(user.workspace).tally;
+      if (changes >= 15) throw appError(429, 'This workspace reached its import limit. Start a fresh workspace.');
+      if (data.replace) clearSandboxSource(db, user, row.kind);
+      else resetSandboxResults(db, user);
+    }
     const byId = db.prepare('SELECT 1 FROM source_records WHERE workspace = ? AND kind = ? AND source_id = ?');
     if (data.accepted.some(record => byId.get(user.workspace, row.kind, record[sourceKeys[row.kind]]))) {
       throw appError(409, 'New records overlap with this preview. Preview the file again before importing.');
@@ -48,7 +82,9 @@ export function commitImport(db, user, id) {
     saveSources(db, user.workspace, row.kind, data.accepted.map(record => ({ ...record, source_batch_id: id })));
     const committedAt = now();
     const summary = { total: data.total, acceptedCount: data.accepted.length, rejectedCount: data.rejected.length, rejected: data.rejected, columns: data.columns, warnings: data.warnings, synthetic: false };
-    db.prepare('UPDATE import_batches SET committed_at = ?, payload = ? WHERE workspace = ? AND id = ?')
+    if (data.replace) db.prepare('INSERT INTO import_batches VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      .run(user.workspace, id, row.kind, row.checksum, row.filename, row.created_at, committedAt, JSON.stringify(summary));
+    else db.prepare('UPDATE import_batches SET committed_at = ?, payload = ? WHERE workspace = ? AND id = ?')
       .run(committedAt, JSON.stringify(summary), user.workspace, id);
     audit(db, user, 'import.committed', 'import', id, null, { kind: row.kind, acceptedCount: summary.acceptedCount, rejectedCount: summary.rejectedCount });
     return { id, kind: row.kind, committedAt, ...summary, rejected: undefined };

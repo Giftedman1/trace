@@ -1,0 +1,2 @@
+confirmation_id,transaction_id,confirmation_date,confirmation_status,confirmation_reference,beneficiary_id,confirmed_amount,currency
+SAMPLE-C1,SAMPLE-T1A,2026-06-05,confirmed,,,50000,NGN

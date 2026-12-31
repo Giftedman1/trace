@@ -178,6 +178,18 @@ function analysisPayload(evidence) {
   };
 }
 
+export function browserInvestigationInput(record) {
+  const evidence = makeEvidence(record, isSynthetic(record));
+  return { fingerprint: record.evidenceFingerprint, data: analysisPayload(evidence), schema: schemaFor(evidence) };
+}
+
+export function renderBrowserInvestigation(record, selection) {
+  const evidence = makeEvidence(record, isSynthetic(record));
+  return renderAnalysis(evidence, validateModelSelection(selection, evidence), {
+    mode: 'Browser AI · Qwen2.5 1.5B', timestamp: new Date().toISOString(), evidenceFingerprint: record.evidenceFingerprint,
+  });
+}
+
 function inspectRawSelection(value, evidence) {
   const facts = new Set(evidence.facts.map(fact => fact.key));
   const missing = Object.keys(evidence.missing);

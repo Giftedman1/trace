@@ -14,6 +14,8 @@ ENV NODE_ENV=production \
     TRACE_DB=/app/data/runtime/trace.sqlite \
     TRACE_DEMO=false \
     TRACE_FRONTEND_DIR=/app/frontend/out
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev --no-audit --no-fund
 COPY --chown=node:node backend/ ./backend/
 COPY --chown=node:node intelligence/ ./intelligence/
 COPY --chown=node:node shared/ ./shared/

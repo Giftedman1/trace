@@ -4,6 +4,7 @@ import { mkdtemp, rm, rmdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import { analyze } from '../../intelligence/index.mjs';
 import { createTraceServer } from '../server.mjs';
 import { hashPassword } from '../security.mjs';
@@ -45,6 +46,60 @@ async function importRows(request, kind, filename, contents) {
 
 const userPassword = 'test fixture password';
 const login = (request, username) => post(request, '/api/auth/login', { username, password: userPassword });
+
+test('public file sandbox imports mapped CSV and XLSX, replaces sources and isolates records and analysis', async t => {
+  const open = await serve(t, { publicDemo: true, demoEnabled: true });
+  const visitor = open(), stranger = open();
+  const entry = await post(visitor, '/api/auth/demo', { mode: 'sandbox' });
+  assert.equal(entry.code, 200);
+  assert.equal((await visitor('/api/meta')).result.sandbox, true);
+  assert.equal((await visitor('/api/beneficiaries')).result.total, 0);
+  await post(stranger, '/api/auth/demo', { mode: 'sandbox' });
+  const samples = new URL('../../frontend/public/samples/', import.meta.url);
+  await importRows(visitor, 'beneficiaries', 'beneficiaries.xlsx', readFileSync(new URL('beneficiaries.xlsx', samples)));
+  assert.equal((await stranger('/api/beneficiaries')).result.total, 0);
+  const mapping = { approval_id: 'Approval Ref', beneficiary_id: 'Recipient', payment_cycle: 'Month', approved_amount: 'Approved Amount', approval_date: 'Date', currency: 'Currency' };
+  const csv = 'Approval Ref,Recipient,Month,Approved Amount,Date,Currency\nSAMPLE-UPLOAD,SAMPLE-B2,2026-06,50000.01,2026-06-01,NGN\n';
+  const missing = await preview(visitor, 'approvals', 'custom.csv', csv);
+  assert.ok(missing.result.missing.includes('approval_id'));
+  const mapped = await preview(visitor, 'approvals', 'custom.csv', csv, mapping);
+  assert.equal(mapped.result.acceptedCount, 1);
+  assert.equal((await post(stranger, `/api/imports/${mapped.result.id}/commit`)).code, 404);
+  assert.equal((await post(visitor, `/api/imports/${mapped.result.id}/commit`)).code, 201);
+  const workbook = amount => writeWorkbook([
+    ['transaction_id', 'approval_reference', 'beneficiary_id', 'transaction_amount', 'provider', 'transaction_date', 'transaction_status', 'currency'],
+    ['MY-TEST-REF', 'SAMPLE-UPLOAD', 'SAMPLE-B2', amount, 'Private test provider', '2026-06-04', 'successful', 'NGN'],
+  ]);
+  await importRows(visitor, 'transactions', 'provider.xlsx', workbook(35000));
+  assert.equal((await post(visitor, '/api/reconciliation/run')).code, 201);
+  const path = '/api/cases/TRC-A-SAMPLE-UPLOAD';
+  assert.equal((await visitor(path)).result.difference, 1500001);
+  assert.equal((await stranger(path)).code, 404);
+  const before = await visitor(`${path}/browser-analysis`);
+  assert.equal(before.code, 200);
+  assert.doesNotMatch(JSON.stringify(before.result.data), /MY-TEST-REF|SAMPLE-B2|Private test provider|SAMPLE-UPLOAD/);
+  const replacement = await post(visitor, '/api/imports/preview', {
+    kind: 'transactions', filename: 'provider.xlsx', content: workbook(45000).toString('base64'), replace: true,
+  });
+  assert.equal(replacement.result.acceptedCount, 1);
+  assert.equal((await post(visitor, `/api/imports/${replacement.result.id}/commit`)).code, 201);
+  assert.equal((await post(visitor, '/api/reconciliation/run')).code, 201);
+  assert.equal((await visitor(path)).result.difference, 500001);
+  const { data, fingerprint } = (await visitor(`${path}/browser-analysis`)).result;
+  const selection = { focus: data.category, observations: ['ledger', 'transaction_1'], explanations: [data.category], missing: Object.keys(data.missing), verification: ['compare_records'], humanReviewRequired: true };
+  assert.equal((await post(visitor, `${path}/browser-analysis`, { fingerprint: before.result.fingerprint, selection })).code, 409);
+  assert.equal((await post(visitor, `${path}/browser-analysis`, { fingerprint, selection: { ...selection, observations: ['forged'] } })).code, 422);
+  const rendered = await post(visitor, `${path}/browser-analysis`, { fingerprint, selection });
+  assert.match(rendered.result.analysis.summary, /₦5,000\.01/);
+  assert.equal((await post(visitor, `${path}/analysis`)).result.analysis.mode, 'Rule-based evidence summary');
+  assert.match((await visitor(`${path}/export?format=csv`)).result.toString(), /5000\.01/);
+  assert.equal((await post(visitor, '/api/imports/source/transactions/delete')).code, 200);
+  assert.equal((await visitor('/api/transactions')).result.total, 0);
+  assert.equal((await post(visitor, '/api/auth/logout')).code, 200);
+  assert.equal((await open(entry.cookie)('/api/beneficiaries')).code, 401);
+  assert.equal((await post(visitor, '/api/auth/demo', { mode: 'sample' })).code, 200);
+  assert.equal((await visitor('/api/meta')).result.sandbox, false);
+});
 
 test('demo opens with calculated metrics, uses private browser sessions, and blocks cross-site mutations', async t => {
   const open = await serve(t);

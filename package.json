@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.14.0" },
+  "engines": {
+    "node": ">=22.14.0"
+  },
   "scripts": {
     "start": "node --env-file-if-exists=.env backend/server.mjs",
     "build": "npm --prefix frontend run build",
@@ -26,5 +28,9 @@
   },
   "devDependencies": {
     "playwright-core": "https://registry.npmjs.org/playwright-core/-/playwright-core-1.66.1.tgz"
+  },
+  "dependencies": {
+    "csv-parse": "6.1.0",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   }
 }

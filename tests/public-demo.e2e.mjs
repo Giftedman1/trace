@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { once } from 'node:events';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright-core';
+import XLSX from 'xlsx';
 import { createTraceServer } from '../backend/server.mjs';
 
 const target = process.argv[2] && new URL(process.argv[2]);
@@ -39,7 +40,7 @@ try {
     await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 90_000 });
     await heading(page, 'Try TRACE').waitFor();
     assert.equal(await page.getByLabel('Password').count(), 0);
-    await button(page, 'Enter demo').click();
+    await button(page, 'Explore sample data').click();
     await heading(page, 'Overview').waitFor();
     await page.getByText('Approved disbursement', { exact: true }).first().waitFor();
     const meta = await read(page, `${base}/api/meta?requireSession=1`);
@@ -108,18 +109,77 @@ try {
   await heading(desktop, 'Recorded local Qwen output').waitFor();
   await desktop.getByLabel('User profile').click();
   await button(desktop, 'End demo and discard changes').click();
-  await button(desktop, 'Enter demo').click();
+  await button(desktop, 'Explore sample data').click();
   await heading(desktop, 'Overview').waitFor();
   const reset = await read(desktop, caseApi);
   assert.equal(reset.status, 'Open');
   assert.ok(!reset.notes.some(item => item.body === note));
+
+  await desktop.getByLabel('User profile').click();
+  await button(desktop, 'End demo and discard changes').click();
+  await heading(desktop, 'Try TRACE').waitFor();
+  const sample = await desktop.request.get(`${base}/samples/trace-five-payments.zip`);
+  assert.ok(sample.ok() && (await sample.body()).readUInt32LE(0) === 0x04034b50);
+  await button(desktop, 'Test with your own files').click();
+  await heading(desktop, 'Data Sources').waitFor();
+  assert.equal((await read(desktop, `${base}/api/beneficiaries`)).total, 0);
+  async function upload(kind, file, replace = false) {
+    await desktop.getByLabel('Data source type').selectOption(kind);
+    if (replace) await desktop.getByLabel('Replace all records of this source type').check();
+    await desktop.getByLabel('Select CSV or XLSX file').setInputFiles(file);
+    const previewed = desktop.waitForResponse(response => response.url().endsWith('/api/imports/preview'));
+    await button(desktop, 'Preview import').click();
+    const response = await previewed;
+    assert.equal(response.status(), 201, JSON.stringify(await response.json()));
+    await heading(desktop, 'Import preview').waitFor();
+    await button(desktop, replace ? 'Confirm replacement' : 'Confirm import').click();
+    await desktop.getByRole('status').filter({ hasText: 'Run reconciliation to update payment results' }).waitFor();
+  }
+  const csvFile = async name => ({ name, mimeType: 'text/csv', buffer: await (await desktop.request.get(`${base}/samples/${name}`)).body() });
+  await upload('beneficiaries', await csvFile('beneficiaries.csv'));
+  await upload('approvals', await csvFile('approved-payments.csv'));
+  const transactionFile = await (await desktop.request.get(`${base}/samples/provider-transactions.xlsx`)).body();
+  const fromWorkbook = buffer => ({ name: 'provider-transactions.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer });
+  await upload('transactions', fromWorkbook(transactionFile));
+  const reconcile = async () => {
+    await link(desktop, 'Reconciliation').click();
+    await button(desktop, 'Run reconciliation').click();
+    await desktop.getByRole('status').filter({ hasText: 'Reconciliation complete' }).waitFor();
+  };
+  await reconcile();
+  const fatima = `${base}/api/cases/TRC-A-SAMPLE-A2`;
+  assert.equal((await read(desktop, fatima)).difference, 1500000);
+  assert.equal((await mobile.request.get(fatima)).status(), 404);
+  const workbook = XLSX.read(transactionFile, { type: 'buffer' });
+  const originalSheet = workbook.Sheets[workbook.SheetNames[0]];
+  const rows = XLSX.utils.sheet_to_json(originalSheet, { header: 1 });
+  const txColumn = rows[0].indexOf('transaction_id');
+  const amountColumn = rows[0].indexOf('transaction_amount');
+  const changed = rows.findIndex(row => row[txColumn] === 'SAMPLE-T2A');
+  assert.equal(rows[changed][amountColumn], 35000);
+  rows[changed][amountColumn] = 45000;
+  workbook.Sheets[workbook.SheetNames[0]] = XLSX.utils.aoa_to_sheet(rows);
+  const updated = XLSX.write(workbook, { bookType: 'xlsx', type: 'buffer', compression: true });
+  await link(desktop, 'Data Sources').click();
+  await upload('transactions', fromWorkbook(updated), true);
+  await reconcile();
+  assert.equal((await read(desktop, fatima)).difference, 500000);
+  await desktop.goto(`${base}/#/investigations/TRC-A-SAMPLE-A2`);
+  await heading(desktop, 'Calculation breakdown').waitFor();
+  await button(desktop, 'Generate rules summary').click();
+  await desktop.getByText('Rule-based evidence summary', { exact: true }).waitFor();
+  await desktop.getByText(/The reconciled difference was ₦5,000\.00/).first().waitFor();
+  await desktop.getByLabel('User profile').click();
+  await button(desktop, 'End demo and discard changes').click();
+  await heading(desktop, 'Try TRACE').waitFor();
+  assert.equal((await desktop.request.get(fatima)).status(), 401);
   if (server) {
     const port = server.address().port;
     await new Promise(done => server.close(done));
     await start(port);
     assert.equal((await mobile.request.get(`${base}/api/meta?requireSession=1`)).status(), 401);
     await mobile.reload();
-    await button(mobile, 'Enter demo').click();
+    await button(mobile, 'Explore sample data').click();
     await heading(mobile, 'Overview').waitFor();
     assert.equal((await read(mobile, `${base}/api/dashboard`)).metrics.beneficiaries, 420);
   }

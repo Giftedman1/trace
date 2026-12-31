@@ -3,25 +3,26 @@ import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve, extname, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { randomUUID } from 'node:crypto';
-import { analyze, optimize, policies, providerStatus } from '../intelligence/index.mjs';
+import { analyze, browserInvestigationInput, optimize, policies, providerStatus, renderBrowserInvestigation } from '../intelligence/index.mjs';
 import { openStore, atomic, fetchSources } from './store.mjs';
-import { amountString, appError, csvText, getImportKind, importKinds, maxUpload, normalizeTransactionStatus } from './imports.mjs';
+import { amountString, appError, csvText, getImportKind, importKinds, maxUpload, normalizeTransactionStatus, sandboxUpload } from './imports.mjs';
 import { writeWorkbook } from './workbook.mjs';
 import { addEvent, audit, closed, createWorkspace, demoInvestigators, fetchResults, getCase, getRuns, hasManualImports, listAudit, listCases, now, removeDemoWorkspace, runReconciliation, statuses } from './repository.mjs';
 import { dashboard, dateMatch, filteredCases, page, reportRows, scopedTransactions } from './dashboard.mjs';
 import { clearSession, loadAccounts, readSession, requireRole, setSession, verifyOrigin, verifyPassword } from './security.mjs';
-import { changeCase, commitImport, createPreview, importHistory, rejectedRecords } from './workflows.mjs';
+import { changeCase, commitImport, createPreview, deleteSandboxSource, importHistory, rejectedRecords } from './workflows.mjs';
 import { apiDocs, escapeHtml, markup, openApi } from './api-docs.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const xlsxMime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 const maxBody = Math.ceil(maxUpload / 3) * 4 + 64 * 1024;
-const contentTypes = { '.css': 'text/css', '.js': 'text/javascript', '.html': 'text/html', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.woff': 'font/woff', '.txt': 'text/plain' };
+const contentTypes = { '.css': 'text/css', '.js': 'text/javascript', '.html': 'text/html', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.woff': 'font/woff', '.txt': 'text/plain', '.csv': 'text/csv; charset=utf-8', '.xlsx': xlsxMime, '.zip': 'application/zip', '.md': 'text/plain; charset=utf-8' };
 const allowedEvidenceRoles = ['administrator', 'investigator'];
 const keyPattern = /^TRC-[AT]-(?:[a-zA-Z0-9_.-]|%[\dA-F]{2}){1,80}$/;
 const datePattern = /^20\d\d-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/;
 const publicDemoLifetimeMs = 60 * 60 * 1000;
 const publicDemoWorkspaceLimit = 32;
+const sandboxWorkspaceLimit = 12;
 const publicDemoRunLimit = 6;
 
 function send(res, status, mime, content) {
@@ -83,6 +84,9 @@ function serveStatic(request, response, pathname, directory) {
     .find(value => existsSync(value) && statSync(value).isFile());
   if (!path) throw appError(404, 'Page was not found.');
   response.setHeader('Content-Type', contentTypes[extname(path)] ?? 'application/octet-stream');
+  if (/^\/samples\/[a-z0-9.-]+\.(?:csv|xlsx|zip|md)$/.test(pathname)) {
+    response.setHeader('Content-Disposition', `attachment; filename="${pathname.split('/').at(-1)}"`);
+  }
   response.setHeader('Content-Length', statSync(path).size);
   response.setHeader('Cache-Control', pathname.startsWith('/_next/static/') ? 'public, max-age=31536000, immutable' : 'no-cache');
   if (request.method === 'HEAD') return response.end();
@@ -92,9 +96,9 @@ function serveStatic(request, response, pathname, directory) {
 }
 
 export function createTraceServer(options = {}) {
-  const db = openStore(options.database ?? (process.env.TRACE_DB?.trim() || resolve(root, 'data/runtime/trace.sqlite')));
   const demoEnabled = options.demoEnabled ?? process.env.TRACE_DEMO !== 'false';
   const publicDemo = options.publicDemo ?? process.env.TRACE_PUBLIC_DEMO === 'true';
+  const db = openStore(publicDemo ? ':memory:' : options.database ?? (process.env.TRACE_DB?.trim() || resolve(root, 'data/runtime/trace.sqlite')));
   const aiEnv = publicDemo ? { AI_ENABLED: 'false', AI_PROVIDER: 'ollama' } : options.aiEnv ?? process.env;
   const seedSize = options.demoSize ?? Math.max(10, Math.min(10_000, Number(process.env.TRACE_DEMO_SIZE) || 420));
   const accounts = publicDemo ? [] : options.accounts ?? loadAccounts(process.env.TRACE_ACCOUNTS);
@@ -108,6 +112,14 @@ export function createTraceServer(options = {}) {
   const liveEvaluationPath = resolve(root, 'evaluation/results/baseline-comparison.json');
   const generateAssessment = options.analyze ?? analyze;
   const rateLimits = new Map();
+  let pendingUploads = 0;
+
+  function sweepDemoWorkspaces() {
+    const expired = db.prepare(`SELECT id FROM workspaces WHERE synthetic = 1 AND NOT EXISTS
+      (SELECT 1 FROM sessions WHERE workspace = workspaces.id AND expires_at > ?)`).all(Date.now());
+    for (const entry of expired) removeDemoWorkspace(db, entry.id);
+  }
+  const sweep = publicDemo ? setInterval(sweepDemoWorkspaces, 60_000).unref() : null;
 
   function limit(scope, route, maximum) {
     const time = Date.now();
@@ -118,20 +130,24 @@ export function createTraceServer(options = {}) {
     else if (++previous.count > maximum) throw appError(429, 'Too many attempts. Try again in one minute.');
   }
 
-  function startDemo(req, res) {
+  function startDemo(req, res, sandbox = false, previous = null) {
     if (!demoEnabled) throw appError(403, 'Demonstration access is disabled.');
     limit(req.socket.remoteAddress, 'demo', 12);
     if (publicDemo) {
-      const expired = db.prepare(`SELECT id FROM workspaces WHERE synthetic = 1 AND NOT EXISTS
-        (SELECT 1 FROM sessions WHERE workspace = workspaces.id AND expires_at > ?)`).all(Date.now());
-      for (const entry of expired) removeDemoWorkspace(db, entry.id);
-      if (db.prepare('SELECT count(*) AS count FROM workspaces WHERE synthetic = 1').get().count >= publicDemoWorkspaceLimit) {
+      sweepDemoWorkspaces();
+      const count = db.prepare('SELECT count(*) AS count FROM workspaces WHERE synthetic = 1').get().count;
+      if (!previous && count >= publicDemoWorkspaceLimit) {
         throw appError(503, 'The demonstration is at capacity. Try again later.');
       }
+      if (sandbox && !previous?.sandbox && db.prepare("SELECT count(*) AS count FROM workspaces WHERE synthetic = 1 AND id LIKE 'sandbox-%'").get().count >= sandboxWorkspaceLimit) {
+        throw appError(503, 'The file sandbox is at capacity. Try again later.');
+      }
     }
-    const demo = { workspace: randomUUID(), username: 'Demo reviewer', role: 'administrator', demo: true };
+    const demo = { workspace: `${sandbox ? 'sandbox-' : ''}${randomUUID()}`, username: 'Demo reviewer', role: 'administrator', demo: true, sandbox };
     createWorkspace(db, demo, seedSize);
-    return setSession(db, res, demo, secureCookie, publicDemo ? publicDemoLifetimeMs : undefined);
+    const session = setSession(db, res, demo, secureCookie, publicDemo ? publicDemoLifetimeMs : undefined);
+    if (previous) removeDemoWorkspace(db, previous.workspace);
+    return session;
   }
 
   const organisation = user => user.demo ? 'Trace Demonstration Organisation' : privateOrganisation;
@@ -152,10 +168,15 @@ export function createTraceServer(options = {}) {
     res.setHeader('Cache-Control', 'private, no-store');
     verifyOrigin(req, trustedOrigin);
     let user = readSession(db, req);
-    if (publicDemo && user && (!user.demo || hasManualImports(db, user))) user = null;
+    if (publicDemo && user && !user.demo) user = null;
     if (route === 'POST /api/auth/demo') {
+      const input = await body(req);
+      if (input.mode && !['sample', 'sandbox'].includes(input.mode)) throw appError(422, 'Choose a supported demo mode.');
+      if (input.mode === 'sandbox' && !publicDemo) throw appError(403, 'The public sandbox is unavailable here.');
+      user = readSession(db, req);
       if (user && !user.demo) throw appError(409, 'Sign out before switching to the demonstration workspace.');
-      user ??= startDemo(req, res);
+      const sandbox = input.mode === 'sandbox';
+      if (!user || (input.mode && Boolean(user.sandbox) !== sandbox)) user = startDemo(req, res, sandbox, user);
       return json(res, 200, { user: { username: user.username, role: user.role }, demo: true });
     }
     if (route === 'POST /api/auth/login') {
@@ -191,7 +212,7 @@ export function createTraceServer(options = {}) {
           states: [...new Set(source.beneficiaries.map(row => row.state))].sort(),
           providers: [...new Set(source.transactions.map(row => row.provider))].sort(),
           users: users(user), user: { username: user.username, role: user.role }, statuses,
-          demo: user.demo, demoEnabled, publicDemo, mixed: user.demo && hasManualImports(db, user),
+          demo: user.demo, demoEnabled, publicDemo, sandbox: user.sandbox, mixed: user.demo && !user.sandbox && hasManualImports(db, user),
         });
       }
       case 'GET /api/programmes': return json(res, 200, { items: [programme(user)] });
@@ -219,18 +240,30 @@ export function createTraceServer(options = {}) {
         if (publicDemo) limit(user.workspace, 'reconciliation', 4);
         const input = await body(req);
         if (input.asOf && (!datePattern.test(input.asOf) || Number.isNaN(Date.parse(input.asOf)) || new Date(input.asOf).toISOString().slice(0, 10) !== input.asOf)) throw appError(422, 'Enter a valid YYYY-MM-DD reconciliation date.');
-        if (publicDemo && db.prepare('SELECT count(*) AS count FROM reconciliation_runs WHERE workspace = ?').get(user.workspace).count >= publicDemoRunLimit) {
+        if (publicDemo && db.prepare("SELECT count(*) AS count FROM audit_logs WHERE workspace = ? AND action = 'reconciliation.completed'").get(user.workspace).count >= publicDemoRunLimit) {
           throw appError(429, 'This demonstration workspace has reached its reconciliation run limit. End the demo and enter again for a fresh workspace.');
         }
-        return json(res, 201, atomic(db, () => runReconciliation(db, user, { asOf: input.asOf || undefined })));
+        return json(res, 201, atomic(db, () => {
+          const run = runReconciliation(db, user, { asOf: input.asOf || undefined });
+          if (publicDemo) db.prepare('DELETE FROM reconciliation_results WHERE workspace = ? AND run_id <> ?').run(user.workspace, run.id);
+          return run;
+        }));
       }
       case 'GET /api/imports':
         requireRole(user, 'administrator');
         return json(res, 200, { items: importHistory(db, user) });
       case 'POST /api/imports/preview':
         requireRole(user, 'administrator');
-        if (publicDemo) throw appError(403, 'Manual uploads are disabled in the public demonstration.');
-        return json(res, 201, createPreview(db, user, await body(req, maxBody)));
+        if (!publicDemo) return json(res, 201, createPreview(db, user, await body(req, maxBody)));
+        if (!user.sandbox) throw appError(403, 'Start a file sandbox to upload records.');
+        limit(user.workspace, 'imports', 12);
+        if (pendingUploads >= 3) throw appError(429, 'The demo is processing several uploads. Try again shortly.');
+        pendingUploads++;
+        try {
+          const input = await body(req, Math.ceil(sandboxUpload / 3) * 4 + 32_768);
+          if (!readSession(db, req)) throw appError(401, 'The file sandbox has ended.');
+          return json(res, 201, createPreview(db, user, input));
+        } finally { pendingUploads--; }
       case 'GET /api/audit': {
         requireRole(user, 'administrator');
         const entries = listAudit(db, user).filter(row => dateMatch(row.timestamp, params) &&
@@ -248,7 +281,7 @@ export function createTraceServer(options = {}) {
       case 'GET /api/reports': {
         const summary = dashboard(db, user, fetchSources(db, user.workspace), params);
         const period = params.get('cycle') || (params.has('from') || params.has('to') ? `${params.get('from') ?? 'Start'} to ${params.get('to') ?? 'Latest'}` : 'All periods');
-        const rows = reportRows(summary, { organisation: organisation(user), programme: programme(user).name, period, generatedAt: now(), filters: filters(params), synthetic: user.demo, mixed: user.demo && hasManualImports(db, user) });
+        const rows = reportRows(summary, { organisation: organisation(user), programme: programme(user).name, period, generatedAt: now(), filters: filters(params), sandbox: user.sandbox, synthetic: user.demo, mixed: user.demo && hasManualImports(db, user) });
         return exportRows(res, 'trace-reconciliation-report', 'Trace reconciliation report', rows, params.get('format') || 'html');
       }
       case 'GET /api/policies': return json(res, 200, { items: user.demo ? policies : [] });
@@ -275,22 +308,40 @@ export function createTraceServer(options = {}) {
       return exportRows(res, `trace-${kind}-template`, 'Trace source import template', rows, params.get('format') || 'csv');
     }
     const batchPath = pathname.match(/^\/api\/imports\/([\w-]+)\/(commit|rejected)$/);
+    const deletePath = pathname.match(/^\/api\/imports\/source\/([a-z_]+)\/delete$/);
+    if (deletePath && req.method === 'POST') {
+      if (!publicDemo || !user.sandbox) throw appError(403, 'Source deletion is available in the file sandbox.');
+      limit(user.workspace, 'imports', 12);
+      return json(res, 200, deleteSandboxSource(db, user, deletePath[1]));
+    }
     if (batchPath) {
       requireRole(user, 'administrator');
       const [, id, action] = batchPath;
       if (req.method === 'POST' && action === 'commit') {
-        if (publicDemo) throw appError(403, 'Manual uploads are disabled in the public demonstration.');
+        if (publicDemo && !user.sandbox) throw appError(403, 'Start a file sandbox to import records.');
+        if (publicDemo) limit(user.workspace, 'imports', 12);
         return json(res, 201, commitImport(db, user, id));
       }
       if (req.method === 'GET' && action === 'rejected') return download(res, 'trace-rejected-records.csv', 'text/csv', rejectedRecords(db, user, id));
     }
-    const casePath = pathname.match(/^\/api\/cases\/([^/]+)(?:\/(actions|analysis|export))?$/);
+    const casePath = pathname.match(/^\/api\/cases\/([^/]+)(?:\/(actions|analysis|browser-analysis|export))?$/);
     if (casePath) {
       requireRole(user, ...allowedEvidenceRoles);
       const [, encoded, action] = casePath;
       const id = decodeURIComponent(encoded);
       if (!keyPattern.test(id)) throw appError(404, 'Investigation case was not found.');
       if (req.method === 'GET' && !action) return json(res, 200, getCase(db, user, id));
+      if (publicDemo && action === 'browser-analysis') {
+        if (req.method === 'GET') return json(res, 200, browserInvestigationInput(getCase(db, user, id)));
+        if (req.method === 'POST') {
+          limit(user.workspace, 'analysis', 30);
+          const { fingerprint, selection } = await body(req, 8192);
+          const item = getCase(db, user, id);
+          if (fingerprint !== item.evidenceFingerprint) throw appError(409, 'The case evidence changed. Request another investigation.');
+          try { return json(res, 200, { analysis: renderBrowserInvestigation(item, selection) }); }
+          catch { throw appError(422, 'The model selection did not pass evidence validation.'); }
+        }
+      }
       if (req.method === 'POST' && action === 'actions') {
         if (publicDemo) limit(user.workspace, 'actions', 30);
         return json(res, 200, changeCase(db, user, id, await body(req), users(user)));
@@ -307,7 +358,7 @@ export function createTraceServer(options = {}) {
         try {
           assessment = await generateAssessment(item, {
             regenerate: input.regenerate === true, cacheScope: user.workspace, signal: controller.signal, env: aiEnv,
-            allowExternal: !publicDemo && item.synthetic && !hasManualImports(db, user),
+            allowExternal: !publicDemo && item.synthetic && !hasManualImports(db, user), bypassCache: publicDemo,
           });
         } finally { res.removeListener('close', cancel); }
         if (controller.signal.aborted) return;
@@ -343,7 +394,10 @@ export function createTraceServer(options = {}) {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Frame-Options', 'DENY');
     res.setHeader('Referrer-Policy', 'same-origin');
-    res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+    const scriptPolicy = publicDemo && req.url.startsWith('/_next/static/') && req.url.split('?')[0].endsWith('.js');
+    res.setHeader('Content-Security-Policy', scriptPolicy
+      ? "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://huggingface.co https://*.hf.co https://raw.githubusercontent.com; worker-src 'self';"
+      : "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
     dispatch(req, res).catch(error => {
       if (res.headersSent || res.destroyed) return;
       const status = error.status || (error instanceof URIError ? 400 : 500);
@@ -351,7 +405,7 @@ export function createTraceServer(options = {}) {
       json(res, status, { error: status === 500 ? 'Trace could not complete this request.' : error.message });
     });
   });
-  server.once('close', () => db.close());
+  server.once('close', () => { if (sweep) clearInterval(sweep); db.close(); });
   return server;
 }
 

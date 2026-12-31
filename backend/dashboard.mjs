@@ -126,7 +126,7 @@ export function reportRows(summary, context) {
   const { metrics, charts } = summary;
   const rows = [
     ['Trace reconciliation report'], ['Organisation', context.organisation], ['Programme', context.programme],
-    ['Reporting period', context.period], ['Generated at (UTC)', context.generatedAt], ['Filters', context.filters], ['Data environment', context.mixed ? 'Mixed demo and uploaded records' : context.synthetic ? 'Synthetic demonstration' : 'Private workspace'], [],
+    ['Reporting period', context.period], ['Generated at (UTC)', context.generatedAt], ['Filters', context.filters], ['Data environment', context.sandbox ? 'Temporary file sandbox' : context.mixed ? 'Mixed demo and uploaded records' : context.synthetic ? 'Synthetic demonstration' : 'Private workspace'], [],
     ['Metric', 'Value'], ['Approved disbursement (NGN)', amountString(metrics.approved)], ['Confirmed disbursement (NGN)', amountString(metrics.confirmed)],
     ['Beneficiaries', metrics.beneficiaries], ['Matched approvals', metrics.matched], ['Reconciliation rate (%)', metrics.rate],
     ['Outstanding cases', metrics.open], ['Unresolved exposure (NGN)', amountString(metrics.exposure)], ['Verified recoveries (NGN)', amountString(metrics.recovered)],

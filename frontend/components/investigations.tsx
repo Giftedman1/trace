@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { api, asDate, count, display, field, messageOf, money, parameters, percent, pretty, useApi, type AIProviderStatus, type Analysis, type Case, type CaseDetail, type Entry, type Filters, type Meta, type Paginated } from '../lib/api';
 import { Empty, EntryFields, ErrorBanner, EventList, FilterBar, Information, Loading, PageHeading, Pager, Pill, Section, Select, SortLabel, Status } from './ui';
+import { createBrowserInvestigation, supportsBrowserModel } from '../lib/browser-investigation';
 
 const categories = ['MISSING_PAYMENT', 'UNDERPAYMENT', 'OVERPAYMENT', 'POSSIBLE_DUPLICATE', 'FAILED_PAYMENT', 'PENDING_PAYMENT', 'DELAYED_SETTLEMENT', 'REVERSED_PAYMENT', 'UNAPPROVED_TRANSACTION', 'IDENTIFIER_MISMATCH', 'AMBIGUOUS_MATCH', 'COMPLAINT_CONFLICT'];
 const priorities = ['Critical', 'High', 'Medium', 'Low'];
@@ -207,18 +208,52 @@ function Assessment({ item, openReference, publicDemo }: { item: CaseDetail; ope
   const [feedback, setFeedback] = useState(false);
   const [feedbackCategory, setFeedbackCategory] = useState('helpful');
   const [feedbackNote, setFeedbackNote] = useState('');
+  const [supported, setSupported] = useState<boolean>();
+  const [consent, setConsent] = useState(false);
+  const [modelStatus, setModelStatus] = useState<{ text: string; progress?: number }>();
+  const [browserAnalysis, setBrowserAnalysis] = useState(false);
+  const browserModel = useRef<ReturnType<typeof createBrowserInvestigation> | null>(null);
   const controller = useRef<AbortController | null>(null);
-  useEffect(() => () => controller.current?.abort(), []);
+  useEffect(() => {
+    let active = true;
+    if (publicDemo) void supportsBrowserModel().then(value => { if (active) setSupported(value); });
+    return () => { active = false; controller.current?.abort(); browserModel.current?.cancel(); };
+  }, [publicDemo]);
   const provider = useApi<AIProviderStatus>(publicDemo ? null : 'ai/status');
   const url = `cases/${encodeURIComponent(item.id)}`;
   const generate = async () => {
     const request = new AbortController();
     controller.current = request;
-    setError(''); setBusy(true); setFeedback(false);
+    setError(''); setBusy(true); setFeedback(false); setBrowserAnalysis(false); setModelStatus(undefined);
     try { setAnalysis((await api<{ analysis: Analysis }>(`${url}/analysis`, { signal: request.signal, body: { regenerate: Boolean(analysis) } })).analysis); }
     catch (reason) { if (!request.signal.aborted) setError(messageOf(reason)); }
     finally { controller.current = null; setBusy(false); provider.reload(); }
   };
+  async function generateInBrowser() {
+    const request = new AbortController();
+    controller.current = request;
+    setBusy(true); setError(''); setConsent(false); setFeedback(false);
+    setModelStatus({ text: 'Preparing browser model' });
+    const timeout = setTimeout(() => request.abort('timeout'), 600_000);
+    try {
+      browserModel.current ??= createBrowserInvestigation();
+      const cancelled = new Promise<never>((_, reject) => request.signal.addEventListener('abort', () => reject(new Error('Browser AI stopped.')), { once: true }));
+      const pending = browserModel.current.run(`${url}/browser-analysis`, request.signal,
+        (text, progress) => { if (!request.signal.aborted) setModelStatus({ text, progress }); });
+      setAnalysis(await Promise.race([pending, cancelled]));
+      setBrowserAnalysis(true); setModelStatus({ text: 'Browser AI investigation ready' });
+    } catch {
+      browserModel.current?.cancel(); browserModel.current = null;
+      if (!request.signal.aborted || request.signal.reason === 'timeout') {
+        setBrowserAnalysis(false);
+        setModelStatus({ text: 'Browser AI did not return a validated response. Showing rules-based guidance.' });
+        const fallback = new AbortController();
+        controller.current = fallback;
+        try { setAnalysis((await api<{ analysis: Analysis }>(`${url}/analysis`, { body: {}, signal: fallback.signal })).analysis); }
+        catch (error) { if (!fallback.signal.aborted) setError(messageOf(error)); }
+      } else if (request.signal.reason === 'visitor') setModelStatus({ text: 'Browser AI cancelled. Rules-based guidance is available.' });
+    } finally { clearTimeout(timeout); controller.current = null; setBusy(false); }
+  }
   const vote = async (body: string) => {
     setError('');
     try {
@@ -228,11 +263,19 @@ function Assessment({ item, openReference, publicDemo }: { item: CaseDetail; ope
   };
   const actionLabel = publicDemo ? (analysis ? 'Refresh rules summary' : 'Generate rules summary')
     : (analysis ? 'Regenerate summary' : 'Generate summary');
-  return <Section title="AI Investigation Assistant" description={publicDemo ? 'Rule-based guidance for this case. Live inference runs in the local installation.' : provider.data
+  return <Section title="AI Investigation Assistant" description={publicDemo ? 'Review case-specific rules or generate fresh guidance with Qwen on this device.' : provider.data
     ? `${provider.data.model} · ${pretty(provider.data.status)}` : 'Checking analysis provider'} action={busy
-    ? <button className="btn" onClick={() => controller.current?.abort()}>Cancel generation</button>
+    ? <button className="btn" onClick={() => controller.current?.abort('visitor')}>Cancel generation</button>
     : <button className={`btn ${analysis ? '' : 'primary'}`} onClick={generate}>{analysis ? <RefreshCw size={15}/> : <Sparkles size={16}/>} {actionLabel}</button>}>
     {publicDemo && <Information><a href="#/evaluation">See recorded local Qwen examples under AI Evaluation</a>.</Information>}
+    {publicDemo && <div className="action-form">
+      {supported === false && <Information>This browser or device lacks WebGPU with shader-f16. Rules-based guidance is available.</Information>}
+      {supported === undefined && <p>Checking whether browser AI is available…</p>}
+      {supported && !consent && <button className="btn primary" disabled={busy} onClick={() => browserModel.current ? void generateInBrowser() : setConsent(true)}>Generate AI investigation</button>}
+      {consent && <div><p>Qwen2.5 1.5B runs on this device. The initial model download is about 880 MB and may use mobile data. Model files are cached where supported. Case facts go to the browser worker. The model host receives asset requests only.</p>
+        <div className="import-toolbar"><button className="btn primary" onClick={generateInBrowser}>Download model and generate</button><button className="btn" onClick={() => setConsent(false)}>Cancel model download</button></div></div>}
+      {modelStatus && <div role="status"><p>{modelStatus.text}</p>{busy && modelStatus.progress !== undefined && <progress aria-label="Model loading progress" max={1} value={Math.min(1, Math.max(0, modelStatus.progress))}/>}</div>}
+    </div>}
     {error && <ErrorBanner message={error}/>} {busy && <Loading text="Generating an evidence summary…"/>}
     {analysis && <div className="assessment">
       <div className="tag-row">
@@ -251,7 +294,7 @@ function Assessment({ item, openReference, publicDemo }: { item: CaseDetail; ope
       <h3>Verification steps</h3><ol>{analysis.verificationSteps.map((entry, index) => <li key={index}>{entry.text}{entry.policyRef && <span className="table-secondary">Policy section {entry.policyRef}</span>}</li>)}</ol>
       {analysis.policies.map(policy => <details className="evidence-record" key={policy.id}><summary><ClipboardList size={16}/>{policy.title} · {policy.section}</summary><p className="policy-text">{policy.text}</p></details>)}
       <Information>{analysis.uncertainty} Investigator verification is required.</Information>
-      {feedback ? <div className="feedback-row"><span role="status"><Check size={16}/> Feedback recorded</span></div>
+      {browserAnalysis ? <Information>This browser analysis is temporary. Record any verified findings in the case note.</Information> : feedback ? <div className="feedback-row"><span role="status"><Check size={16}/> Feedback recorded</span></div>
         : <form className="action-form" onSubmit={event => { event.preventDefault(); void vote(feedbackCategory); }}>
           <label className="field"><span>Analysis feedback</span><select value={feedbackCategory} onChange={event => setFeedbackCategory(event.target.value)}>
             {['helpful', 'partially_helpful', 'incorrect', 'unsupported_claim', 'missing_evidence'].map(value =>

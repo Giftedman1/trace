@@ -1,0 +1,2 @@
+complaint_id,beneficiary_id,related_transaction_id,complaint_date,complaint_text,complaint_category,resolution_status
+SAMPLE-K1,SAMPLE-B11,SAMPLE-T11A,2026-06-08,Fictional participant reported the payment was not received.,non_receipt,open

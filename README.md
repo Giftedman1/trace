@@ -10,6 +10,8 @@ TRACE helps programme finance teams reconcile approved assistance with payment-p
 
 [Live Demo](https://trace-reconciliation.onrender.com/) · [Watch Demo](#watch-demo) · [Architecture](#architecture) · [Evaluation](#evaluation-results) · [Documentation](#documentation) · [Getting Started](#getting-started)
 
+[Download Sample Data](https://trace-reconciliation.onrender.com/samples/trace-sample-data.zip) · [Test Your Own Files](docs/PUBLIC_SANDBOX.md) · [AI Investigation Guide](docs/BROWSER_AI.md)
+
 ## Watch demo
 
 [![TRACE product demonstration showing the synthetic financial overview](docs/media/trace-demo-thumbnail.png)](https://github.com/Giftedman1/trace/releases/download/v1.0.2/trace-demo.mp4)
@@ -40,7 +42,7 @@ TRACE uses synthetic data to demonstrate realistic humanitarian payment reconcil
 
 The demo includes **420 synthetic beneficiaries across six payment cycles**. Separate evaluations used **60 live local-model cases** and **20 blinded synthetic cases**, with **40 reviewed responses and 280 criterion ratings** in the latter.
 
-Open the [live demo](https://trace-reconciliation.onrender.com/) and select **Enter demo**. It provides a temporary workspace with preloaded records, case-specific rules summaries and recorded Qwen examples under **AI Evaluation**. The first visit after inactivity may take about a minute. [Hosted behaviour and restrictions](docs/DEPLOYMENT.md#public-demo-on-render)
+Open the [live demo](https://trace-reconciliation.onrender.com/) and select **Explore sample data** for the preloaded programme or **Test with your own files** for an empty CSV/XLSX sandbox. Case-specific rules are always available. On a supported WebGPU device, you can opt into fresh browser-local Qwen inference. The first visit after inactivity may take about a minute. [Hosted behaviour and restrictions](docs/DEPLOYMENT.md#public-demo-on-render)
 
 ### Walk through an investigation
 
@@ -204,7 +206,7 @@ The browser suite exercises import, reconciliation, evidence inspection, feedbac
 
 | Topic | Guides |
 | --- | --- |
-| Operating TRACE | [User guide](docs/USER_GUIDE.md) · [Product demo](docs/PRODUCT_DEMO.md) · [AI demo](docs/AI_DEMO_GUIDE.md) |
+| Operating TRACE | [User guide](docs/USER_GUIDE.md) · [File sandbox](docs/PUBLIC_SANDBOX.md) · [Browser AI](docs/BROWSER_AI.md) · [Product demo](docs/PRODUCT_DEMO.md) |
 | Implementation | [Architecture](docs/ARCHITECTURE.md) · [Database](docs/DATABASE.md) · [Reconciliation](docs/RECONCILIATION_ENGINE.md) · [Technical walkthrough](docs/TECHNICAL_WALKTHROUGH.md) · [Decision log](docs/DECISION_LOG.md) |
 | Local AI | [Setup](docs/LOCAL_AI_SETUP.md) · [AI engine](docs/AI_ENGINE.md) · [Failure analysis](docs/AI_FAILURE_ANALYSIS.md) · [Limitations](docs/AI_LIMITATIONS.md) |
 | Evaluation | [Reconciliation experiments](docs/EVALUATION.md) · [Live model](docs/LIVE_AI_EVALUATION.md) · [Blinded review](docs/HUMAN_EVALUATION.md) · [Verified claims](docs/VERIFIED_PROJECT_CLAIMS.md) |
