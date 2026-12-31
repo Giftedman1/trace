@@ -18,3 +18,14 @@ If the device cannot load the model or its selection fails validation, use **Gen
 A slow connection may need another attempt to finish the first download. Retry in the same browser profile to reuse cached model files. If Render restarts while the model is loading, start a new workspace and reimport your test files before retrying. The browser cache and the temporary workspace have independent lifetimes.
 
 **AI Evaluation** shows saved examples from the earlier Ollama study. Browser WebLLM, recorded outputs, deterministic rules and [live Ollama](LOCAL_AI_SETUP.md) are labelled separately. The frozen Ollama results describe the original CPU-hosted Q4_K_M configuration and do not measure this browser implementation.
+
+## Verification
+
+Both tests used Windows, Microsoft Edge `159.0.4402.78` and an Intel Gen12LP hardware-backed WebGPU adapter. The completed cache held approximately **881 MB** of assets. All 30 weight shards, totalling 868,547,584 bytes, matched the SHA-256 digests published for the pinned revision.
+
+| Test | Initialization | Generation and validation | Result |
+| --- | ---: | ---: | --- |
+| Local app, partially downloaded model resumed | 453.0 s | 26.6 s | Fresh browser output accepted on an uploaded case with a ₦5,000 underpayment |
+| Signed-out public app, verified assets preloaded in browser cache | 19.5 s | 52.5 s | Fresh browser output accepted after replacing a real XLSX file and rerunning reconciliation from ₦15,000 to ₦5,000 |
+
+The cold hosted download reached the timeout on this connection and showed the labelled rules fallback. The warm public test reused the exact downloaded model assets and generated a new response on the device. These are single-run observations, not performance benchmarks. [Reproducible browser AI test](../tests/browser-ai.live.mjs)

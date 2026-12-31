@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { once } from 'node:events';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright-core';
+import XLSX from 'xlsx';
 import { createTraceServer } from '../backend/server.mjs';
 
 const edge = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
@@ -44,22 +45,32 @@ try {
   assert.ok(gpu.available && !gpu.software, 'Compatible hardware-backed WebGPU was not available.');
   await page.getByRole('button', { name: 'Test with your own files' }).click();
   await page.getByRole('heading', { name: 'Data Sources' }).waitFor();
-  for (const [kind, filename] of [['beneficiaries', 'beneficiaries.csv'], ['approvals', 'approved-payments.csv']]) {
+  async function importSource(kind, filename, bytes, replace = false) {
+    const preview = await page.request.post(`${origin}/api/imports/preview`, { data: { kind, filename, content: bytes.toString('base64'), replace } });
+    assert.equal(preview.status(), 201, JSON.stringify(await preview.json()));
+    const batch = await preview.json();
+    assert.equal((await page.request.post(`${origin}/api/imports/${batch.id}/commit`)).status(), 201);
+  }
+  for (const [kind, filename] of [['beneficiaries', 'beneficiaries.csv'], ['approvals', 'approved-payments.csv'], ['transactions', 'provider-transactions.xlsx']]) {
     const download = await page.request.get(`${origin}/samples/${filename}`);
     assert.ok(download.ok());
-    await page.request.post(`${origin}/api/imports/preview`, { data: { kind, filename, content: (await download.body()).toString('base64') } })
-      .then(async response => {
-        assert.equal(response.status(), 201);
-        const batch = await response.json();
-        assert.equal((await page.request.post(`${origin}/api/imports/${batch.id}/commit`)).status(), 201);
-      });
+    await importSource(kind, filename, await download.body());
   }
-  const modified = 'transaction_id,approval_reference,beneficiary_id,transaction_amount,provider,transaction_date,transaction_status,currency\nSAMPLE-MODIFIED,SAMPLE-A2,SAMPLE-B2,45000,Fictional RiverPay,2026-06-04,successful,NGN\n';
-  const response = await page.request.post(`${origin}/api/imports/preview`, { data: { kind: 'transactions', filename: 'modified.csv', content: Buffer.from(modified).toString('base64') } });
-  assert.equal(response.status(), 201);
-  const batch = await response.json();
-  assert.equal((await page.request.post(`${origin}/api/imports/${batch.id}/commit`)).status(), 201);
   assert.equal((await page.request.post(`${origin}/api/reconciliation/run`)).status(), 201);
+  const caseURL = `${origin}/api/cases/TRC-A-SAMPLE-A2`;
+  assert.equal((await (await page.request.get(caseURL)).json()).difference, 1_500_000);
+  const transactions = await (await page.request.get(`${origin}/samples/provider-transactions.xlsx`)).body();
+  const workbook = XLSX.read(transactions, { type: 'buffer' });
+  const name = workbook.SheetNames[0];
+  const rows = XLSX.utils.sheet_to_json(workbook.Sheets[name], { header: 1 });
+  const amount = rows[0].indexOf('transaction_amount');
+  const record = rows.find(row => row[0] === 'SAMPLE-T2A');
+  assert.equal(record[amount], 35_000);
+  record[amount] = 45_000;
+  workbook.Sheets[name] = XLSX.utils.aoa_to_sheet(rows);
+  await importSource('transactions', 'provider-transactions-edited.xlsx', XLSX.write(workbook, { bookType: 'xlsx', type: 'buffer', compression: true }), true);
+  assert.equal((await page.request.post(`${origin}/api/reconciliation/run`)).status(), 201);
+  assert.equal((await (await page.request.get(caseURL)).json()).difference, 500_000);
 
   await page.goto(`${origin}/#/investigations/TRC-A-SAMPLE-A2`);
   await page.getByRole('button', { name: 'Generate AI investigation' }).click();
