@@ -32,6 +32,8 @@ Compose maps port 8000 to loopback and stores SQLite in a named volume. Demo acc
 
 ## Public demo on Render
 
+The [public TRACE demo](https://trace-reconciliation.onrender.com/) runs on Render Free. Select **Enter demo** to open a synthetic workspace without a GitHub or Render account.
+
 The [Render Blueprint](../render.yaml) defines one Free Docker Web Service. The root Dockerfile builds the static Next application and runs the same-origin Node API as an unprivileged user. The server binds to `0.0.0.0` on the supplied `PORT` and serves `/health`. SQLite uses a writable path in the container. Render terminates HTTPS, and TRACE uses the service's `RENDER_EXTERNAL_URL` to check request origins. Set `TRACE_ORIGIN` explicitly when deploying behind a different public origin. [Render Web Services](https://render.com/docs/web-services), [Docker on Render](https://render.com/docs/docker), [Render environment variables](https://render.com/docs/environment-variables).
 
 1. In the Render dashboard, create a Blueprint from the `main` branch of `Giftedman1/trace`. Connect the GitHub repository so passing CI can trigger subsequent deployments.
@@ -39,7 +41,7 @@ The [Render Blueprint](../render.yaml) defines one Free Docker Web Service. The 
 3. After the first deploy, test the issued HTTPS endpoint from a clean browser session. Run the visitor smoke test from the repository root.
 
    ```sh
-   node tests/public-demo.e2e.mjs https://YOUR-SERVICE.onrender.com
+   node tests/public-demo.e2e.mjs https://trace-reconciliation.onrender.com
    ```
 
 The service is configured with `TRACE_DEMO=true`, `TRACE_PUBLIC_DEMO=true`, `TRACE_DEMO_SIZE=420`, `TRACE_SECURE_COOKIE=true`, `AI_ENABLED=false` and `AI_ALLOW_CLOUD=false`. The image starts with demo access disabled before the Blueprint applies its settings. Render Free provides 512 MB of RAM and shares 750 instance hours per workspace each month. The instance sleeps after 15 minutes idle and normally needs about a minute to wake. SQLite files are discarded when Render restarts, redeploys or suspends the instance. The next visitor's workspace is generated from the seed. [Render Free limits](https://render.com/docs/free), [Render billing FAQ](https://render.com/docs/faq#all-of-my-services-run-on-free-instances-can-i-still-be-billed).

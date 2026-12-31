@@ -8,7 +8,7 @@ TRACE helps programme finance teams reconcile approved assistance with payment-p
 [![Release](https://img.shields.io/github/v/release/Giftedman1/trace)](https://github.com/Giftedman1/trace/releases/latest)
 [![Local inference with Ollama](https://img.shields.io/badge/local%20inference-Ollama-236851)](docs/LOCAL_AI_SETUP.md)
 
-[Watch demo](#watch-demo) · [Architecture](#architecture) · [Evaluation results](#evaluation-results) · [Local AI setup](docs/LOCAL_AI_SETUP.md) · [Documentation](#documentation) · [Getting started](#getting-started)
+[Live Demo](https://trace-reconciliation.onrender.com/) · [Watch Demo](#watch-demo) · [Architecture](#architecture) · [Evaluation](#evaluation-results) · [Documentation](#documentation) · [Getting Started](#getting-started)
 
 ## Watch demo
 
@@ -39,6 +39,8 @@ A provider success flag can coexist with a later reversal or a beneficiary compl
 TRACE uses synthetic data to demonstrate realistic humanitarian payment reconciliation and investigation workflows without exposing sensitive beneficiary information.
 
 The demo includes **420 synthetic beneficiaries across six payment cycles**. Separate evaluations used **60 live local-model cases** and **20 blinded synthetic cases**, with **40 reviewed responses and 280 criterion ratings** in the latter.
+
+Open the [live demo](https://trace-reconciliation.onrender.com/) and select **Enter demo**. It provides a temporary workspace with preloaded records, case-specific rules summaries and recorded Qwen examples under **AI Evaluation**. The first visit after inactivity may take about a minute. [Hosted behaviour and restrictions](docs/DEPLOYMENT.md#public-demo-on-render)
 
 ### Walk through an investigation
 
