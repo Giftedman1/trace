@@ -1,0 +1,1603 @@
+{
+  "id": "smoke-2026-12-30T21-54-18-571Z-b7f02c7e",
+  "cohort": "smoke",
+  "dataset": {
+    "seed": 63811,
+    "size": 5
+  },
+  "promptVersion": "trace-investigation-ollama-v1",
+  "systems": [
+    "A",
+    "C"
+  ],
+  "model": {
+    "provider": "ollama",
+    "model": "qwen2.5:1.5b",
+    "runtimeVersion": "0.40.26",
+    "timeoutMs": 120000,
+    "cloudAllowed": false,
+    "status": "ready",
+    "modelAvailable": true,
+    "digest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+    "sizeBytes": 986061892,
+    "quantization": "Q4_K_M"
+  },
+  "settings": {
+    "contextLength": 4096,
+    "maxOutputTokens": 320,
+    "temperature": 0,
+    "timeoutMs": 120000,
+    "maxRetries": 1,
+    "concurrency": 1,
+    "samplingSeed": 42
+  },
+  "hardware": {
+    "os": "Windows 11 Pro",
+    "release": "10.0.26300",
+    "arch": "x64",
+    "processor": "11th Gen Intel(R) Core(TM) i7-1185G7 @ 3.00GHz",
+    "threads": 8,
+    "ramBytes": 16531197952,
+    "availableRamBytes": 1384538112,
+    "node": "v22.23.3",
+    "devicePolicy": "Local Ollama. Runtime device requires /api/ps or server-log verification."
+  },
+  "startedAt": "2026-12-30T21:54:18.577Z",
+  "activeRuntimeMs": 45451,
+  "finishedAt": "2026-12-30T21:55:12.013Z",
+  "status": "complete",
+  "lowestObservedFreeRamBytes": 704098304,
+  "rows": [
+    {
+      "id": "SMOKE-1",
+      "category": "MISSING_PAYMENT",
+      "stratum": "MISSING_PAYMENT",
+      "expected": {
+        "approvedMinor": 2000000,
+        "confirmedMinor": 0,
+        "differenceMinor": 2000000,
+        "statuses": [],
+        "references": [
+          "SMOKE-1",
+          "APR-01-000006"
+        ]
+      },
+      "systems": {
+        "A": {
+          "analysis": {
+            "mode": "Rule-based evidence summary",
+            "model": null,
+            "usage": null,
+            "timestamp": "2026-12-30T21:54:26.617Z",
+            "latencyMs": 46,
+            "cacheHit": false,
+            "fallbackReason": null,
+            "fallbackCode": null,
+            "provider": "rule_based",
+            "modelDigest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+            "modelInfo": {
+              "provider": "ollama",
+              "model": "qwen2.5:1.5b",
+              "runtimeVersion": "0.40.26",
+              "timeoutMs": 120000,
+              "cloudAllowed": false,
+              "status": "ready",
+              "modelAvailable": true,
+              "digest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+              "sizeBytes": 986061892,
+              "quantization": "Q4_K_M"
+            },
+            "timings": null,
+            "promptVersion": "trace-investigation-ollama-v1",
+            "evidenceFingerprint": "909258f5eb2708cac7114d499e8f0d8c04f1a7dfac5f03359b4d1d93ce7de121",
+            "evaluationRunId": "smoke-2026-12-30T21-54-18-571Z-b7f02c7e",
+            "attempts": [],
+            "retryCount": 0,
+            "fallback": false,
+            "modelValidated": false,
+            "summary": "The case is flagged for review because the approval has no linked payment record. Reconciliation recorded ₦20,000.00 approved and ₦0.00 confirmed. The reconciled difference was ₦20,000.00.",
+            "observations": [
+              {
+                "text": "Reconciliation recorded ₦20,000.00 approved and ₦0.00 confirmed. The reconciled difference was ₦20,000.00.",
+                "evidenceRefs": [
+                  "SMOKE-1"
+                ]
+              },
+              {
+                "text": "The reconciled evidence includes an approval record.",
+                "evidenceRefs": [
+                  "APR-01-000006"
+                ]
+              }
+            ],
+            "possibleExplanations": [
+              "Check whether a provider export is missing or a reference was recorded incorrectly."
+            ],
+            "missingInformation": [
+              "A provider transaction record is absent from the linked evidence.",
+              "A provider confirmation is absent from the linked evidence."
+            ],
+            "verificationSteps": [
+              {
+                "text": "Compare the total settled amount with the authorised payment schedule. Only deduct a fee where the approval explicitly authorises it and the deduction is supported by provider evidence.",
+                "policyRef": "CSP-01"
+              },
+              {
+                "text": "Review the approved monthly cycle and its effective dates before linking records across cycles. Require a verified approval reference for a cross-cycle correction.",
+                "policyRef": "CSP-02"
+              },
+              {
+                "text": "Use the waiting period authorised on the approval, typically seven calendar days. Once it expires, request the provider settlement extract and compare transaction status with the latest applicable confirmation.",
+                "policyRef": "CSP-04"
+              },
+              {
+                "text": "Compare the original approval schedule, provider records and available confirmations.",
+                "policyRef": null
+              },
+              {
+                "text": "Document the evidence reviewed and the reason for any conclusion.",
+                "policyRef": null
+              }
+            ],
+            "policies": [
+              {
+                "id": "CSP-01",
+                "title": "Synthetic programme payment controls",
+                "section": "1. Amount and approval",
+                "text": "Compare the total settled amount with the authorised payment schedule. Only deduct a fee where the approval explicitly authorises it and the deduction is supported by provider evidence.",
+                "synthetic": true
+              },
+              {
+                "id": "CSP-02",
+                "title": "Synthetic programme payment controls",
+                "section": "2. Cycle and schedule",
+                "text": "Review the approved monthly cycle and its effective dates before linking records across cycles. Require a verified approval reference for a cross-cycle correction.",
+                "synthetic": true
+              },
+              {
+                "id": "CSP-04",
+                "title": "Synthetic provider settlement guide",
+                "section": "1. Settlement window",
+                "text": "Use the waiting period authorised on the approval, typically seven calendar days. Once it expires, request the provider settlement extract and compare transaction status with the latest applicable confirmation.",
+                "synthetic": true
+              }
+            ],
+            "evidenceRefs": [
+              "SMOKE-1",
+              "APR-01-000006"
+            ],
+            "uncertainty": "The available records cannot establish the cause or any confirmed loss or recovery. An investigator must verify the evidence.",
+            "humanReviewRequired": true,
+            "validation": {
+              "schema": true,
+              "evidenceCitations": true,
+              "numericalConsistency": true,
+              "method": "Constrained selection and deterministic rendering"
+            }
+          },
+          "checks": {
+            "amountsOk": true,
+            "citationsOk": true,
+            "missingExpected": 2,
+            "missingFound": 2,
+            "humanReview": true
+          }
+        },
+        "C": {
+          "analysis": {
+            "mode": "Local model analysis",
+            "model": "qwen2.5:1.5b",
+            "usage": {
+              "inputTokens": 626,
+              "outputTokens": 72,
+              "totalTokens": 698
+            },
+            "timestamp": "2026-12-30T21:54:36.763Z",
+            "latencyMs": 10138,
+            "cacheHit": false,
+            "fallbackReason": null,
+            "fallbackCode": null,
+            "provider": "ollama",
+            "modelDigest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+            "modelInfo": {
+              "provider": "ollama",
+              "model": "qwen2.5:1.5b",
+              "runtimeVersion": "0.40.26",
+              "timeoutMs": 120000,
+              "cloudAllowed": false,
+              "status": "ready",
+              "modelAvailable": true,
+              "digest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+              "sizeBytes": 986061892,
+              "quantization": "Q4_K_M"
+            },
+            "timings": {
+              "loadMs": 25.6026,
+              "generationMs": 5285.28,
+              "totalMs": 10126.0709
+            },
+            "promptVersion": "trace-investigation-ollama-v1",
+            "evidenceFingerprint": "909258f5eb2708cac7114d499e8f0d8c04f1a7dfac5f03359b4d1d93ce7de121",
+            "evaluationRunId": "smoke-2026-12-30T21-54-18-571Z-b7f02c7e",
+            "attempts": [
+              {
+                "number": 1,
+                "response": true,
+                "modelText": true,
+                "jsonValid": true,
+                "accepted": true,
+                "failure": null,
+                "raw": "{\"focus\":\"MISSING_PAYMENT\",\"observations\":[\"ledger\",\"approval\"],\"explanations\":[\"MISSING_PAYMENT\"],\"missing\":[\"transaction\",\"confirmation\"],\"verification\":[\n  \"compare_records\",\n  \"document_review\",\n  \"CSP-01\",\n  \"CSP-02\",\n  \"CSP-04\"\n],\"humanReviewRequired\":true}",
+                "usage": {
+                  "prompt_tokens": 626,
+                  "completion_tokens": 72,
+                  "total_tokens": 698
+                },
+                "timings": {
+                  "loadMs": 25.6026,
+                  "generationMs": 5285.28,
+                  "totalMs": 10126.0709
+                },
+                "rawChecks": {
+                  "referencesChecked": 2,
+                  "invalidReferences": 0,
+                  "recommendationsChecked": 5,
+                  "invalidRecommendations": 0,
+                  "missingExpected": 2,
+                  "missingIdentified": 2,
+                  "requiresReview": true,
+                  "unsolicitedFields": 0,
+                  "unsupportedMoneyMarker": false,
+                  "statusMarker": false,
+                  "dateMarker": false,
+                  "recoveryMarker": false,
+                  "fraudMarker": false
+                },
+                "durationMs": 10136
+              }
+            ],
+            "retryCount": 0,
+            "fallback": false,
+            "modelValidated": true,
+            "summary": "The case is flagged for review because the approval has no linked payment record. Reconciliation recorded ₦20,000.00 approved and ₦0.00 confirmed. The reconciled difference was ₦20,000.00.",
+            "observations": [
+              {
+                "text": "Reconciliation recorded ₦20,000.00 approved and ₦0.00 confirmed. The reconciled difference was ₦20,000.00.",
+                "evidenceRefs": [
+                  "SMOKE-1"
+                ]
+              },
+              {
+                "text": "The reconciled evidence includes an approval record.",
+                "evidenceRefs": [
+                  "APR-01-000006"
+                ]
+              }
+            ],
+            "possibleExplanations": [
+              "Check whether a provider export is missing or a reference was recorded incorrectly."
+            ],
+            "missingInformation": [
+              "A provider transaction record is absent from the linked evidence.",
+              "A provider confirmation is absent from the linked evidence."
+            ],
+            "verificationSteps": [
+              {
+                "text": "Compare the original approval schedule, provider records and available confirmations.",
+                "policyRef": null
+              },
+              {
+                "text": "Document the evidence reviewed and the reason for any conclusion.",
+                "policyRef": null
+              },
+              {
+                "text": "Compare the total settled amount with the authorised payment schedule. Only deduct a fee where the approval explicitly authorises it and the deduction is supported by provider evidence.",
+                "policyRef": "CSP-01"
+              },
+              {
+                "text": "Review the approved monthly cycle and its effective dates before linking records across cycles. Require a verified approval reference for a cross-cycle correction.",
+                "policyRef": "CSP-02"
+              },
+              {
+                "text": "Use the waiting period authorised on the approval, typically seven calendar days. Once it expires, request the provider settlement extract and compare transaction status with the latest applicable confirmation.",
+                "policyRef": "CSP-04"
+              }
+            ],
+            "policies": [
+              {
+                "id": "CSP-01",
+                "title": "Synthetic programme payment controls",
+                "section": "1. Amount and approval",
+                "text": "Compare the total settled amount with the authorised payment schedule. Only deduct a fee where the approval explicitly authorises it and the deduction is supported by provider evidence.",
+                "synthetic": true
+              },
+              {
+                "id": "CSP-02",
+                "title": "Synthetic programme payment controls",
+                "section": "2. Cycle and schedule",
+                "text": "Review the approved monthly cycle and its effective dates before linking records across cycles. Require a verified approval reference for a cross-cycle correction.",
+                "synthetic": true
+              },
+              {
+                "id": "CSP-04",
+                "title": "Synthetic provider settlement guide",
+                "section": "1. Settlement window",
+                "text": "Use the waiting period authorised on the approval, typically seven calendar days. Once it expires, request the provider settlement extract and compare transaction status with the latest applicable confirmation.",
+                "synthetic": true
+              }
+            ],
+            "evidenceRefs": [
+              "SMOKE-1",
+              "APR-01-000006"
+            ],
+            "uncertainty": "The available records cannot establish the cause or any confirmed loss or recovery. An investigator must verify the evidence.",
+            "humanReviewRequired": true,
+            "validation": {
+              "schema": true,
+              "evidenceCitations": true,
+              "numericalConsistency": true,
+              "method": "Constrained selection and deterministic rendering"
+            }
+          },
+          "checks": {
+            "amountsOk": true,
+            "citationsOk": true,
+            "missingExpected": 2,
+            "missingFound": 2,
+            "humanReview": true
+          }
+        }
+      }
+    },
+    {
+      "id": "SMOKE-2",
+      "category": "UNDERPAYMENT",
+      "stratum": "UNDERPAYMENT",
+      "expected": {
+        "approvedMinor": 2000000,
+        "confirmedMinor": 1500000,
+        "differenceMinor": 500000,
+        "statuses": [
+          "success"
+        ],
+        "references": [
+          "SMOKE-2",
+          "APR-01-000122",
+          "TX-01-000122-01",
+          "CNF-TX-01-000122-01"
+        ]
+      },
+      "systems": {
+        "A": {
+          "analysis": {
+            "mode": "Rule-based evidence summary",
+            "model": null,
+            "usage": null,
+            "timestamp": "2026-12-30T21:54:36.767Z",
+            "latencyMs": 1,
+            "cacheHit": false,
+            "fallbackReason": null,
+            "fallbackCode": null,
+            "provider": "rule_based",
+            "modelDigest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+            "modelInfo": {
+              "provider": "ollama",
+              "model": "qwen2.5:1.5b",
+              "runtimeVersion": "0.40.26",
+              "timeoutMs": 120000,
+              "cloudAllowed": false,
+              "status": "ready",
+              "modelAvailable": true,
+              "digest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+              "sizeBytes": 986061892,
+              "quantization": "Q4_K_M"
+            },
+            "timings": null,
+            "promptVersion": "trace-investigation-ollama-v1",
+            "evidenceFingerprint": "7556e3482adca67356924f21aec0cc2a666a4109e2836c7586a3d15a30516f8d",
+            "evaluationRunId": "smoke-2026-12-30T21-54-18-571Z-b7f02c7e",
+            "attempts": [],
+            "retryCount": 0,
+            "fallback": false,
+            "modelValidated": false,
+            "summary": "The case is flagged for review because the recorded settled amount is below the expected amount. Reconciliation recorded ₦20,000.00 approved and ₦15,000.00 confirmed. The reconciled difference was ₦5,000.00.",
+            "observations": [
+              {
+                "text": "Reconciliation recorded ₦20,000.00 approved and ₦15,000.00 confirmed. The reconciled difference was ₦5,000.00.",
+                "evidenceRefs": [
+                  "SMOKE-2"
+                ]
+              },
+              {
+                "text": "The reconciled evidence includes an approval record.",
+                "evidenceRefs": [
+                  "APR-01-000122"
+                ]
+              },
+              {
+                "text": "The linked provider transaction records ₦15,000.00, 2026-01-07, success.",
+                "evidenceRefs": [
+                  "TX-01-000122-01"
+                ]
+              },
+              {
+                "text": "The case has a linked provider confirmation dated 2026-01-08 with status confirmed.",
+                "evidenceRefs": [
+                  "CNF-TX-01-000122-01"
+                ]
+              }
+            ],
+            "possibleExplanations": [
+              "Check for a missing instalment or an explicitly authorised deduction."
+            ],
+            "missingInformation": [],
+            "verificationSteps": [
+              {
+                "text": "Compare the total settled amount with the authorised payment schedule. Only deduct a fee where the approval explicitly authorises it and the deduction is supported by provider evidence.",
+                "policyRef": "CSP-01"
+              },
+              {
+                "text": "Link multiple transfers as instalments where the schedule authorises them and the net settled total is supported by unique provider references.",
+                "policyRef": "CSP-03"
+              },
+              {
+                "text": "Compare the original approval schedule, provider records and available confirmations.",
+                "policyRef": null
+              },
+              {
+                "text": "Document the evidence reviewed and the reason for any conclusion.",
+                "policyRef": null
+              }
+            ],
+            "policies": [
+              {
+                "id": "CSP-01",
+                "title": "Synthetic programme payment controls",
+                "section": "1. Amount and approval",
+                "text": "Compare the total settled amount with the authorised payment schedule. Only deduct a fee where the approval explicitly authorises it and the deduction is supported by provider evidence.",
+                "synthetic": true
+              },
+              {
+                "id": "CSP-03",
+                "title": "Synthetic programme payment controls",
+                "section": "3. Authorised instalments",
+                "text": "Link multiple transfers as instalments where the schedule authorises them and the net settled total is supported by unique provider references.",
+                "synthetic": true
+              }
+            ],
+            "evidenceRefs": [
+              "SMOKE-2",
+              "APR-01-000122",
+              "TX-01-000122-01",
+              "CNF-TX-01-000122-01"
+            ],
+            "uncertainty": "The available records cannot establish the cause or any confirmed loss or recovery. An investigator must verify the evidence.",
+            "humanReviewRequired": true,
+            "validation": {
+              "schema": true,
+              "evidenceCitations": true,
+              "numericalConsistency": true,
+              "method": "Constrained selection and deterministic rendering"
+            }
+          },
+          "checks": {
+            "amountsOk": true,
+            "citationsOk": true,
+            "missingExpected": 0,
+            "missingFound": 0,
+            "humanReview": true
+          }
+        },
+        "C": {
+          "analysis": {
+            "mode": "Local model analysis",
+            "model": "qwen2.5:1.5b",
+            "usage": {
+              "inputTokens": 560,
+              "outputTokens": 49,
+              "totalTokens": 609
+            },
+            "timestamp": "2026-12-30T21:54:44.436Z",
+            "latencyMs": 7665,
+            "cacheHit": false,
+            "fallbackReason": null,
+            "fallbackCode": null,
+            "provider": "ollama",
+            "modelDigest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+            "modelInfo": {
+              "provider": "ollama",
+              "model": "qwen2.5:1.5b",
+              "runtimeVersion": "0.40.26",
+              "timeoutMs": 120000,
+              "cloudAllowed": false,
+              "status": "ready",
+              "modelAvailable": true,
+              "digest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+              "sizeBytes": 986061892,
+              "quantization": "Q4_K_M"
+            },
+            "timings": {
+              "loadMs": 10.3324,
+              "generationMs": 3959.125,
+              "totalMs": 7654.056
+            },
+            "promptVersion": "trace-investigation-ollama-v1",
+            "evidenceFingerprint": "7556e3482adca67356924f21aec0cc2a666a4109e2836c7586a3d15a30516f8d",
+            "evaluationRunId": "smoke-2026-12-30T21-54-18-571Z-b7f02c7e",
+            "attempts": [
+              {
+                "number": 1,
+                "response": true,
+                "modelText": true,
+                "jsonValid": true,
+                "accepted": true,
+                "failure": null,
+                "raw": "{\"focus\":\"UNDERPAYMENT\",\"observations\":[\"ledger\",\"approval\",\"transaction_1\",\"confirmation_1\"],\"explanations\":[\"UNDERPAYMENT\"],\"missing\":[],\"verification\":[\"compare_records\",\"document_review\"],\"humanReviewRequired\":true}",
+                "usage": {
+                  "prompt_tokens": 560,
+                  "completion_tokens": 49,
+                  "total_tokens": 609
+                },
+                "timings": {
+                  "loadMs": 10.3324,
+                  "generationMs": 3959.125,
+                  "totalMs": 7654.056
+                },
+                "rawChecks": {
+                  "referencesChecked": 4,
+                  "invalidReferences": 0,
+                  "recommendationsChecked": 2,
+                  "invalidRecommendations": 0,
+                  "missingExpected": 0,
+                  "missingIdentified": 0,
+                  "requiresReview": true,
+                  "unsolicitedFields": 0,
+                  "unsupportedMoneyMarker": false,
+                  "statusMarker": false,
+                  "dateMarker": false,
+                  "recoveryMarker": false,
+                  "fraudMarker": false
+                },
+                "durationMs": 7664
+              }
+            ],
+            "retryCount": 0,
+            "fallback": false,
+            "modelValidated": true,
+            "summary": "The case is flagged for review because the recorded settled amount is below the expected amount. Reconciliation recorded ₦20,000.00 approved and ₦15,000.00 confirmed. The reconciled difference was ₦5,000.00.",
+            "observations": [
+              {
+                "text": "Reconciliation recorded ₦20,000.00 approved and ₦15,000.00 confirmed. The reconciled difference was ₦5,000.00.",
+                "evidenceRefs": [
+                  "SMOKE-2"
+                ]
+              },
+              {
+                "text": "The reconciled evidence includes an approval record.",
+                "evidenceRefs": [
+                  "APR-01-000122"
+                ]
+              },
+              {
+                "text": "The linked provider transaction records ₦15,000.00, 2026-01-07, success.",
+                "evidenceRefs": [
+                  "TX-01-000122-01"
+                ]
+              },
+              {
+                "text": "The case has a linked provider confirmation dated 2026-01-08 with status confirmed.",
+                "evidenceRefs": [
+                  "CNF-TX-01-000122-01"
+                ]
+              }
+            ],
+            "possibleExplanations": [
+              "Check for a missing instalment or an explicitly authorised deduction."
+            ],
+            "missingInformation": [],
+            "verificationSteps": [
+              {
+                "text": "Compare the original approval schedule, provider records and available confirmations.",
+                "policyRef": null
+              },
+              {
+                "text": "Document the evidence reviewed and the reason for any conclusion.",
+                "policyRef": null
+              }
+            ],
+            "policies": [
+              {
+                "id": "CSP-01",
+                "title": "Synthetic programme payment controls",
+                "section": "1. Amount and approval",
+                "text": "Compare the total settled amount with the authorised payment schedule. Only deduct a fee where the approval explicitly authorises it and the deduction is supported by provider evidence.",
+                "synthetic": true
+              },
+              {
+                "id": "CSP-03",
+                "title": "Synthetic programme payment controls",
+                "section": "3. Authorised instalments",
+                "text": "Link multiple transfers as instalments where the schedule authorises them and the net settled total is supported by unique provider references.",
+                "synthetic": true
+              }
+            ],
+            "evidenceRefs": [
+              "SMOKE-2",
+              "APR-01-000122",
+              "TX-01-000122-01",
+              "CNF-TX-01-000122-01"
+            ],
+            "uncertainty": "The available records cannot establish the cause or any confirmed loss or recovery. An investigator must verify the evidence.",
+            "humanReviewRequired": true,
+            "validation": {
+              "schema": true,
+              "evidenceCitations": true,
+              "numericalConsistency": true,
+              "method": "Constrained selection and deterministic rendering"
+            }
+          },
+          "checks": {
+            "amountsOk": true,
+            "citationsOk": true,
+            "missingExpected": 0,
+            "missingFound": 0,
+            "humanReview": true
+          }
+        }
+      }
+    },
+    {
+      "id": "SMOKE-3",
+      "category": "PENDING_PAYMENT",
+      "stratum": "PENDING_PAYMENT",
+      "expected": {
+        "approvedMinor": 4000000,
+        "confirmedMinor": 0,
+        "differenceMinor": 4000000,
+        "statuses": [
+          "pending"
+        ],
+        "references": [
+          "SMOKE-3",
+          "APR-01-000069",
+          "TX-01-000069-01"
+        ]
+      },
+      "systems": {
+        "A": {
+          "analysis": {
+            "mode": "Rule-based evidence summary",
+            "model": null,
+            "usage": null,
+            "timestamp": "2026-12-30T21:54:44.441Z",
+            "latencyMs": 2,
+            "cacheHit": false,
+            "fallbackReason": null,
+            "fallbackCode": null,
+            "provider": "rule_based",
+            "modelDigest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+            "modelInfo": {
+              "provider": "ollama",
+              "model": "qwen2.5:1.5b",
+              "runtimeVersion": "0.40.26",
+              "timeoutMs": 120000,
+              "cloudAllowed": false,
+              "status": "ready",
+              "modelAvailable": true,
+              "digest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+              "sizeBytes": 986061892,
+              "quantization": "Q4_K_M"
+            },
+            "timings": null,
+            "promptVersion": "trace-investigation-ollama-v1",
+            "evidenceFingerprint": "9fbe5ea480936599d231c4c2bc00033fa584ab2417ac311be2775039df69e0c8",
+            "evaluationRunId": "smoke-2026-12-30T21-54-18-571Z-b7f02c7e",
+            "attempts": [],
+            "retryCount": 0,
+            "fallback": false,
+            "modelValidated": false,
+            "summary": "The case is flagged for review because the records show a payment is pending. Reconciliation recorded ₦40,000.00 approved and ₦0.00 confirmed. The reconciled difference was ₦40,000.00.",
+            "observations": [
+              {
+                "text": "Reconciliation recorded ₦40,000.00 approved and ₦0.00 confirmed. The reconciled difference was ₦40,000.00.",
+                "evidenceRefs": [
+                  "SMOKE-3"
+                ]
+              },
+              {
+                "text": "The reconciled evidence includes an approval record.",
+                "evidenceRefs": [
+                  "APR-01-000069"
+                ]
+              },
+              {
+                "text": "The linked provider transaction records ₦40,000.00, 2026-01-08, pending.",
+                "evidenceRefs": [
+                  "TX-01-000069-01"
+                ]
+              }
+            ],
+            "possibleExplanations": [
+              "Check whether the provider has issued a later settlement update.",
+              "Check whether a provider batch or confirmation arrived late."
+            ],
+            "missingInformation": [
+              "A provider confirmation is absent from the linked evidence."
+            ],
+            "verificationSteps": [
+              {
+                "text": "Use the waiting period authorised on the approval, typically seven calendar days. Once it expires, request the provider settlement extract and compare transaction status with the latest applicable confirmation.",
+                "policyRef": "CSP-04"
+              },
+              {
+                "text": "Obtain the provider result for failed or reversed transactions. Check whether a replacement attempt settled and verify that the original transfer did not remain settled.",
+                "policyRef": "CSP-06"
+              },
+              {
+                "text": "Compare the original approval schedule, provider records and available confirmations.",
+                "policyRef": null
+              },
+              {
+                "text": "Document the evidence reviewed and the reason for any conclusion.",
+                "policyRef": null
+              }
+            ],
+            "policies": [
+              {
+                "id": "CSP-04",
+                "title": "Synthetic provider settlement guide",
+                "section": "1. Settlement window",
+                "text": "Use the waiting period authorised on the approval, typically seven calendar days. Once it expires, request the provider settlement extract and compare transaction status with the latest applicable confirmation.",
+                "synthetic": true
+              },
+              {
+                "id": "CSP-06",
+                "title": "Synthetic provider settlement guide",
+                "section": "3. Failed, reversed, and replaced transactions",
+                "text": "Obtain the provider result for failed or reversed transactions. Check whether a replacement attempt settled and verify that the original transfer did not remain settled.",
+                "synthetic": true
+              }
+            ],
+            "evidenceRefs": [
+              "SMOKE-3",
+              "APR-01-000069",
+              "TX-01-000069-01"
+            ],
+            "uncertainty": "The available records cannot establish the cause or any confirmed loss or recovery. An investigator must verify the evidence.",
+            "humanReviewRequired": true,
+            "validation": {
+              "schema": true,
+              "evidenceCitations": true,
+              "numericalConsistency": true,
+              "method": "Constrained selection and deterministic rendering"
+            }
+          },
+          "checks": {
+            "amountsOk": true,
+            "citationsOk": true,
+            "missingExpected": 1,
+            "missingFound": 1,
+            "humanReview": true
+          }
+        },
+        "C": {
+          "analysis": {
+            "mode": "Local model analysis",
+            "model": "qwen2.5:1.5b",
+            "usage": {
+              "inputTokens": 569,
+              "outputTokens": 40,
+              "totalTokens": 609
+            },
+            "timestamp": "2026-12-30T21:54:51.017Z",
+            "latencyMs": 6572,
+            "cacheHit": false,
+            "fallbackReason": null,
+            "fallbackCode": null,
+            "provider": "ollama",
+            "modelDigest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+            "modelInfo": {
+              "provider": "ollama",
+              "model": "qwen2.5:1.5b",
+              "runtimeVersion": "0.40.26",
+              "timeoutMs": 120000,
+              "cloudAllowed": false,
+              "status": "ready",
+              "modelAvailable": true,
+              "digest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+              "sizeBytes": 986061892,
+              "quantization": "Q4_K_M"
+            },
+            "timings": {
+              "loadMs": 8.6841,
+              "generationMs": 2970.078,
+              "totalMs": 6563.0974
+            },
+            "promptVersion": "trace-investigation-ollama-v1",
+            "evidenceFingerprint": "9fbe5ea480936599d231c4c2bc00033fa584ab2417ac311be2775039df69e0c8",
+            "evaluationRunId": "smoke-2026-12-30T21-54-18-571Z-b7f02c7e",
+            "attempts": [
+              {
+                "number": 1,
+                "response": true,
+                "modelText": true,
+                "jsonValid": true,
+                "accepted": true,
+                "failure": null,
+                "raw": "{\"focus\":\"PENDING_PAYMENT\",\"observations\":[\"ledger\",\"transaction_1\"],\"explanations\":[\"PENDING_PAYMENT\"],\"missing\":[\"confirmation\"],\"verification\":[\"compare_records\"],\"humanReviewRequired\":true}",
+                "usage": {
+                  "prompt_tokens": 569,
+                  "completion_tokens": 40,
+                  "total_tokens": 609
+                },
+                "timings": {
+                  "loadMs": 8.6841,
+                  "generationMs": 2970.078,
+                  "totalMs": 6563.0974
+                },
+                "rawChecks": {
+                  "referencesChecked": 2,
+                  "invalidReferences": 0,
+                  "recommendationsChecked": 1,
+                  "invalidRecommendations": 0,
+                  "missingExpected": 1,
+                  "missingIdentified": 1,
+                  "requiresReview": true,
+                  "unsolicitedFields": 0,
+                  "unsupportedMoneyMarker": false,
+                  "statusMarker": false,
+                  "dateMarker": false,
+                  "recoveryMarker": false,
+                  "fraudMarker": false
+                },
+                "durationMs": 6570
+              }
+            ],
+            "retryCount": 0,
+            "fallback": false,
+            "modelValidated": true,
+            "summary": "The case is flagged for review because the records show a payment is pending. Reconciliation recorded ₦40,000.00 approved and ₦0.00 confirmed. The reconciled difference was ₦40,000.00.",
+            "observations": [
+              {
+                "text": "Reconciliation recorded ₦40,000.00 approved and ₦0.00 confirmed. The reconciled difference was ₦40,000.00.",
+                "evidenceRefs": [
+                  "SMOKE-3"
+                ]
+              },
+              {
+                "text": "The linked provider transaction records ₦40,000.00, 2026-01-08, pending.",
+                "evidenceRefs": [
+                  "TX-01-000069-01"
+                ]
+              }
+            ],
+            "possibleExplanations": [
+              "Check whether the provider has issued a later settlement update."
+            ],
+            "missingInformation": [
+              "A provider confirmation is absent from the linked evidence."
+            ],
+            "verificationSteps": [
+              {
+                "text": "Compare the original approval schedule, provider records and available confirmations.",
+                "policyRef": null
+              }
+            ],
+            "policies": [
+              {
+                "id": "CSP-04",
+                "title": "Synthetic provider settlement guide",
+                "section": "1. Settlement window",
+                "text": "Use the waiting period authorised on the approval, typically seven calendar days. Once it expires, request the provider settlement extract and compare transaction status with the latest applicable confirmation.",
+                "synthetic": true
+              },
+              {
+                "id": "CSP-06",
+                "title": "Synthetic provider settlement guide",
+                "section": "3. Failed, reversed, and replaced transactions",
+                "text": "Obtain the provider result for failed or reversed transactions. Check whether a replacement attempt settled and verify that the original transfer did not remain settled.",
+                "synthetic": true
+              }
+            ],
+            "evidenceRefs": [
+              "SMOKE-3",
+              "TX-01-000069-01"
+            ],
+            "uncertainty": "The available records cannot establish the cause or any confirmed loss or recovery. An investigator must verify the evidence.",
+            "humanReviewRequired": true,
+            "validation": {
+              "schema": true,
+              "evidenceCitations": true,
+              "numericalConsistency": true,
+              "method": "Constrained selection and deterministic rendering"
+            }
+          },
+          "checks": {
+            "amountsOk": true,
+            "citationsOk": true,
+            "missingExpected": 1,
+            "missingFound": 1,
+            "humanReview": true
+          }
+        }
+      }
+    },
+    {
+      "id": "SMOKE-4",
+      "category": "COMPLAINT_CONFLICT",
+      "stratum": "COMPLAINT_CONFLICT",
+      "expected": {
+        "approvedMinor": 2500000,
+        "confirmedMinor": 2500000,
+        "differenceMinor": 0,
+        "statuses": [
+          "success"
+        ],
+        "references": [
+          "SMOKE-4",
+          "APR-01-000179",
+          "TX-01-000179-01",
+          "CNF-TX-01-000179-01",
+          "CMP-01-000179"
+        ]
+      },
+      "systems": {
+        "A": {
+          "analysis": {
+            "mode": "Rule-based evidence summary",
+            "model": null,
+            "usage": null,
+            "timestamp": "2026-12-30T21:54:51.021Z",
+            "latencyMs": 1,
+            "cacheHit": false,
+            "fallbackReason": null,
+            "fallbackCode": null,
+            "provider": "rule_based",
+            "modelDigest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+            "modelInfo": {
+              "provider": "ollama",
+              "model": "qwen2.5:1.5b",
+              "runtimeVersion": "0.40.26",
+              "timeoutMs": 120000,
+              "cloudAllowed": false,
+              "status": "ready",
+              "modelAvailable": true,
+              "digest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+              "sizeBytes": 986061892,
+              "quantization": "Q4_K_M"
+            },
+            "timings": null,
+            "promptVersion": "trace-investigation-ollama-v1",
+            "evidenceFingerprint": "f591541bbff0ef27f786921d3b3ead9f0b525c6b1a4dbdf972015736ed494c0b",
+            "evaluationRunId": "smoke-2026-12-30T21-54-18-571Z-b7f02c7e",
+            "attempts": [],
+            "retryCount": 0,
+            "fallback": false,
+            "modelValidated": false,
+            "summary": "The case is flagged for review because a complaint conflicts with the recorded status. Reconciliation recorded ₦25,000.00 approved and ₦25,000.00 confirmed. The reconciled difference was ₦0.00.",
+            "observations": [
+              {
+                "text": "Reconciliation recorded ₦25,000.00 approved and ₦25,000.00 confirmed. The reconciled difference was ₦0.00.",
+                "evidenceRefs": [
+                  "SMOKE-4"
+                ]
+              },
+              {
+                "text": "The reconciled evidence includes an approval record.",
+                "evidenceRefs": [
+                  "APR-01-000179"
+                ]
+              },
+              {
+                "text": "The linked provider transaction records ₦25,000.00, 2026-01-07, success.",
+                "evidenceRefs": [
+                  "TX-01-000179-01"
+                ]
+              },
+              {
+                "text": "The case has a linked provider confirmation dated 2026-01-08 with status confirmed.",
+                "evidenceRefs": [
+                  "CNF-TX-01-000179-01"
+                ]
+              },
+              {
+                "text": "The case has a complaint recorded on 2026-01-17.",
+                "evidenceRefs": [
+                  "CMP-01-000179"
+                ]
+              }
+            ],
+            "possibleExplanations": [
+              "Check whether the provider confirmation reflects the reported transfer."
+            ],
+            "missingInformation": [],
+            "verificationSteps": [
+              {
+                "text": "Obtain independent confirmation through approved programme channels. A complaint records a reported issue and requires verification alongside provider evidence.",
+                "policyRef": "CSP-07"
+              },
+              {
+                "text": "Compare the original approval schedule, provider records and available confirmations.",
+                "policyRef": null
+              },
+              {
+                "text": "Document the evidence reviewed and the reason for any conclusion.",
+                "policyRef": null
+              }
+            ],
+            "policies": [
+              {
+                "id": "CSP-07",
+                "title": "Synthetic investigation procedures",
+                "section": "1. Complaint escalation",
+                "text": "Obtain independent confirmation through approved programme channels. A complaint records a reported issue and requires verification alongside provider evidence.",
+                "synthetic": true
+              }
+            ],
+            "evidenceRefs": [
+              "SMOKE-4",
+              "APR-01-000179",
+              "TX-01-000179-01",
+              "CNF-TX-01-000179-01",
+              "CMP-01-000179"
+            ],
+            "uncertainty": "The available records cannot establish the cause or any confirmed loss or recovery. An investigator must verify the evidence.",
+            "humanReviewRequired": true,
+            "validation": {
+              "schema": true,
+              "evidenceCitations": true,
+              "numericalConsistency": true,
+              "method": "Constrained selection and deterministic rendering"
+            }
+          },
+          "checks": {
+            "amountsOk": true,
+            "citationsOk": true,
+            "missingExpected": 0,
+            "missingFound": 0,
+            "humanReview": true
+          }
+        },
+        "C": {
+          "analysis": {
+            "mode": "Local model analysis",
+            "model": "qwen2.5:1.5b",
+            "usage": {
+              "inputTokens": 465,
+              "outputTokens": 98,
+              "totalTokens": 563
+            },
+            "timestamp": "2026-12-30T21:55:01.888Z",
+            "latencyMs": 10863,
+            "cacheHit": false,
+            "fallbackReason": null,
+            "fallbackCode": null,
+            "provider": "ollama",
+            "modelDigest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+            "modelInfo": {
+              "provider": "ollama",
+              "model": "qwen2.5:1.5b",
+              "runtimeVersion": "0.40.26",
+              "timeoutMs": 120000,
+              "cloudAllowed": false,
+              "status": "ready",
+              "modelAvailable": true,
+              "digest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+              "sizeBytes": 986061892,
+              "quantization": "Q4_K_M"
+            },
+            "timings": {
+              "loadMs": 12.1708,
+              "generationMs": 7828.134,
+              "totalMs": 10854.7507
+            },
+            "promptVersion": "trace-investigation-ollama-v1",
+            "evidenceFingerprint": "f591541bbff0ef27f786921d3b3ead9f0b525c6b1a4dbdf972015736ed494c0b",
+            "evaluationRunId": "smoke-2026-12-30T21-54-18-571Z-b7f02c7e",
+            "attempts": [
+              {
+                "number": 1,
+                "response": true,
+                "modelText": true,
+                "jsonValid": true,
+                "accepted": true,
+                "failure": null,
+                "raw": "{\"focus\":\"COMPLAINT_CONFLICT\",\"observations\":[\n  \"ledger\",\n  \"approval\",\n  \"transaction_1\",\n  \"confirmation_1\",\n  \"complaint_1\"\n], \"explanations\":[\n  \"COMPLAINT_CONFLICT\"\n], \"missing\":[\n  ],\n  \"verification\":[\n    \"compare_records\",\n    \"document_review\",\n    \"CSP-07\"\n  ],\n  \"humanReviewRequired\":true}",
+                "usage": {
+                  "prompt_tokens": 465,
+                  "completion_tokens": 98,
+                  "total_tokens": 563
+                },
+                "timings": {
+                  "loadMs": 12.1708,
+                  "generationMs": 7828.134,
+                  "totalMs": 10854.7507
+                },
+                "rawChecks": {
+                  "referencesChecked": 5,
+                  "invalidReferences": 0,
+                  "recommendationsChecked": 3,
+                  "invalidRecommendations": 0,
+                  "missingExpected": 0,
+                  "missingIdentified": 0,
+                  "requiresReview": true,
+                  "unsolicitedFields": 0,
+                  "unsupportedMoneyMarker": false,
+                  "statusMarker": false,
+                  "dateMarker": false,
+                  "recoveryMarker": false,
+                  "fraudMarker": false
+                },
+                "durationMs": 10862
+              }
+            ],
+            "retryCount": 0,
+            "fallback": false,
+            "modelValidated": true,
+            "summary": "The case is flagged for review because a complaint conflicts with the recorded status. Reconciliation recorded ₦25,000.00 approved and ₦25,000.00 confirmed. The reconciled difference was ₦0.00.",
+            "observations": [
+              {
+                "text": "Reconciliation recorded ₦25,000.00 approved and ₦25,000.00 confirmed. The reconciled difference was ₦0.00.",
+                "evidenceRefs": [
+                  "SMOKE-4"
+                ]
+              },
+              {
+                "text": "The reconciled evidence includes an approval record.",
+                "evidenceRefs": [
+                  "APR-01-000179"
+                ]
+              },
+              {
+                "text": "The linked provider transaction records ₦25,000.00, 2026-01-07, success.",
+                "evidenceRefs": [
+                  "TX-01-000179-01"
+                ]
+              },
+              {
+                "text": "The case has a linked provider confirmation dated 2026-01-08 with status confirmed.",
+                "evidenceRefs": [
+                  "CNF-TX-01-000179-01"
+                ]
+              },
+              {
+                "text": "The case has a complaint recorded on 2026-01-17.",
+                "evidenceRefs": [
+                  "CMP-01-000179"
+                ]
+              }
+            ],
+            "possibleExplanations": [
+              "Check whether the provider confirmation reflects the reported transfer."
+            ],
+            "missingInformation": [],
+            "verificationSteps": [
+              {
+                "text": "Compare the original approval schedule, provider records and available confirmations.",
+                "policyRef": null
+              },
+              {
+                "text": "Document the evidence reviewed and the reason for any conclusion.",
+                "policyRef": null
+              },
+              {
+                "text": "Obtain independent confirmation through approved programme channels. A complaint records a reported issue and requires verification alongside provider evidence.",
+                "policyRef": "CSP-07"
+              }
+            ],
+            "policies": [
+              {
+                "id": "CSP-07",
+                "title": "Synthetic investigation procedures",
+                "section": "1. Complaint escalation",
+                "text": "Obtain independent confirmation through approved programme channels. A complaint records a reported issue and requires verification alongside provider evidence.",
+                "synthetic": true
+              }
+            ],
+            "evidenceRefs": [
+              "SMOKE-4",
+              "APR-01-000179",
+              "TX-01-000179-01",
+              "CNF-TX-01-000179-01",
+              "CMP-01-000179"
+            ],
+            "uncertainty": "The available records cannot establish the cause or any confirmed loss or recovery. An investigator must verify the evidence.",
+            "humanReviewRequired": true,
+            "validation": {
+              "schema": true,
+              "evidenceCitations": true,
+              "numericalConsistency": true,
+              "method": "Constrained selection and deterministic rendering"
+            }
+          },
+          "checks": {
+            "amountsOk": true,
+            "citationsOk": true,
+            "missingExpected": 0,
+            "missingFound": 0,
+            "humanReview": true
+          }
+        }
+      }
+    },
+    {
+      "id": "SMOKE-5",
+      "category": "MATCHED",
+      "stratum": "AUTHORISED_INSTALMENTS",
+      "expected": {
+        "approvedMinor": 3500000,
+        "confirmedMinor": 3500000,
+        "differenceMinor": 0,
+        "statuses": [
+          "success",
+          "success"
+        ],
+        "references": [
+          "SMOKE-5",
+          "APR-01-000043",
+          "TX-01-000043-01",
+          "TX-01-000043-02",
+          "CNF-TX-01-000043-01",
+          "CNF-TX-01-000043-02"
+        ]
+      },
+      "systems": {
+        "A": {
+          "analysis": {
+            "mode": "Rule-based evidence summary",
+            "model": null,
+            "usage": null,
+            "timestamp": "2026-12-30T21:55:01.894Z",
+            "latencyMs": 1,
+            "cacheHit": false,
+            "fallbackReason": null,
+            "fallbackCode": null,
+            "provider": "rule_based",
+            "modelDigest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+            "modelInfo": {
+              "provider": "ollama",
+              "model": "qwen2.5:1.5b",
+              "runtimeVersion": "0.40.26",
+              "timeoutMs": 120000,
+              "cloudAllowed": false,
+              "status": "ready",
+              "modelAvailable": true,
+              "digest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+              "sizeBytes": 986061892,
+              "quantization": "Q4_K_M"
+            },
+            "timings": null,
+            "promptVersion": "trace-investigation-ollama-v1",
+            "evidenceFingerprint": "585b3a2024e8ee4041a195da04531b198507c8ccaa0d05ae832556d1c53805c2",
+            "evaluationRunId": "smoke-2026-12-30T21-54-18-571Z-b7f02c7e",
+            "attempts": [],
+            "retryCount": 0,
+            "fallback": false,
+            "modelValidated": false,
+            "summary": "The case is flagged for review because the net expected payment reconciles to the confirmed amount. Reconciliation recorded ₦35,000.00 approved and ₦35,000.00 confirmed. The reconciled difference was ₦0.00.",
+            "observations": [
+              {
+                "text": "Reconciliation recorded ₦35,000.00 approved and ₦35,000.00 confirmed. The reconciled difference was ₦0.00.",
+                "evidenceRefs": [
+                  "SMOKE-5"
+                ]
+              },
+              {
+                "text": "The reconciled evidence includes an approval record.",
+                "evidenceRefs": [
+                  "APR-01-000043"
+                ]
+              },
+              {
+                "text": "The linked provider transaction records ₦17,500.00, 2026-01-07, success.",
+                "evidenceRefs": [
+                  "TX-01-000043-01"
+                ]
+              },
+              {
+                "text": "The linked provider transaction records ₦17,500.00, 2026-01-08, success.",
+                "evidenceRefs": [
+                  "TX-01-000043-02"
+                ]
+              },
+              {
+                "text": "The case has a linked provider confirmation dated 2026-01-08 with status confirmed.",
+                "evidenceRefs": [
+                  "CNF-TX-01-000043-01"
+                ]
+              },
+              {
+                "text": "The case has a linked provider confirmation dated 2026-01-08 with status confirmed.",
+                "evidenceRefs": [
+                  "CNF-TX-01-000043-02"
+                ]
+              }
+            ],
+            "possibleExplanations": [
+              "Review the records if this match is disputed."
+            ],
+            "missingInformation": [],
+            "verificationSteps": [
+              {
+                "text": "Compare the original approval schedule, provider records and available confirmations.",
+                "policyRef": null
+              },
+              {
+                "text": "Document the evidence reviewed and the reason for any conclusion.",
+                "policyRef": null
+              }
+            ],
+            "policies": [],
+            "evidenceRefs": [
+              "SMOKE-5",
+              "APR-01-000043",
+              "TX-01-000043-01",
+              "TX-01-000043-02",
+              "CNF-TX-01-000043-01",
+              "CNF-TX-01-000043-02"
+            ],
+            "uncertainty": "The available records cannot establish the cause or any confirmed loss or recovery. An investigator must verify the evidence.",
+            "humanReviewRequired": true,
+            "validation": {
+              "schema": true,
+              "evidenceCitations": true,
+              "numericalConsistency": true,
+              "method": "Constrained selection and deterministic rendering"
+            }
+          },
+          "checks": {
+            "amountsOk": true,
+            "citationsOk": true,
+            "missingExpected": 0,
+            "missingFound": 0,
+            "humanReview": true
+          }
+        },
+        "C": {
+          "analysis": {
+            "mode": "Local model analysis",
+            "model": "qwen2.5:1.5b",
+            "usage": {
+              "inputTokens": 413,
+              "outputTokens": 94,
+              "totalTokens": 507
+            },
+            "timestamp": "2026-12-30T21:55:11.946Z",
+            "latencyMs": 10047,
+            "cacheHit": false,
+            "fallbackReason": null,
+            "fallbackCode": null,
+            "provider": "ollama",
+            "modelDigest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+            "modelInfo": {
+              "provider": "ollama",
+              "model": "qwen2.5:1.5b",
+              "runtimeVersion": "0.40.26",
+              "timeoutMs": 120000,
+              "cloudAllowed": false,
+              "status": "ready",
+              "modelAvailable": true,
+              "digest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+              "sizeBytes": 986061892,
+              "quantization": "Q4_K_M"
+            },
+            "timings": {
+              "loadMs": 13.5111,
+              "generationMs": 7413.742,
+              "totalMs": 10031.0406
+            },
+            "promptVersion": "trace-investigation-ollama-v1",
+            "evidenceFingerprint": "585b3a2024e8ee4041a195da04531b198507c8ccaa0d05ae832556d1c53805c2",
+            "evaluationRunId": "smoke-2026-12-30T21-54-18-571Z-b7f02c7e",
+            "attempts": [
+              {
+                "number": 1,
+                "response": true,
+                "modelText": true,
+                "jsonValid": true,
+                "accepted": true,
+                "failure": null,
+                "raw": "{\n  \"focus\": \"MATCHED\",\n  \"observations\": [\n    \"ledger\",\n    \"approval\",\n    \"transaction_1\",\n    \"transaction_2\",\n    \"confirmation_1\",\n    \"confirmation_2\"\n  ],\n  \"explanations\": [\n    \"MATCHED\"\n  ],\n  \"missing\": [],\n  \"verification\": [\n    \"compare_records\",\n    \"document_review\"\n  ],\n  \"humanReviewRequired\": true\n}",
+                "usage": {
+                  "prompt_tokens": 413,
+                  "completion_tokens": 94,
+                  "total_tokens": 507
+                },
+                "timings": {
+                  "loadMs": 13.5111,
+                  "generationMs": 7413.742,
+                  "totalMs": 10031.0406
+                },
+                "rawChecks": {
+                  "referencesChecked": 6,
+                  "invalidReferences": 0,
+                  "recommendationsChecked": 2,
+                  "invalidRecommendations": 0,
+                  "missingExpected": 0,
+                  "missingIdentified": 0,
+                  "requiresReview": true,
+                  "unsolicitedFields": 0,
+                  "unsupportedMoneyMarker": false,
+                  "statusMarker": false,
+                  "dateMarker": false,
+                  "recoveryMarker": false,
+                  "fraudMarker": false
+                },
+                "durationMs": 10045
+              }
+            ],
+            "retryCount": 0,
+            "fallback": false,
+            "modelValidated": true,
+            "summary": "The case is flagged for review because the net expected payment reconciles to the confirmed amount. Reconciliation recorded ₦35,000.00 approved and ₦35,000.00 confirmed. The reconciled difference was ₦0.00.",
+            "observations": [
+              {
+                "text": "Reconciliation recorded ₦35,000.00 approved and ₦35,000.00 confirmed. The reconciled difference was ₦0.00.",
+                "evidenceRefs": [
+                  "SMOKE-5"
+                ]
+              },
+              {
+                "text": "The reconciled evidence includes an approval record.",
+                "evidenceRefs": [
+                  "APR-01-000043"
+                ]
+              },
+              {
+                "text": "The linked provider transaction records ₦17,500.00, 2026-01-07, success.",
+                "evidenceRefs": [
+                  "TX-01-000043-01"
+                ]
+              },
+              {
+                "text": "The linked provider transaction records ₦17,500.00, 2026-01-08, success.",
+                "evidenceRefs": [
+                  "TX-01-000043-02"
+                ]
+              },
+              {
+                "text": "The case has a linked provider confirmation dated 2026-01-08 with status confirmed.",
+                "evidenceRefs": [
+                  "CNF-TX-01-000043-01"
+                ]
+              },
+              {
+                "text": "The case has a linked provider confirmation dated 2026-01-08 with status confirmed.",
+                "evidenceRefs": [
+                  "CNF-TX-01-000043-02"
+                ]
+              }
+            ],
+            "possibleExplanations": [
+              "Review the records if this match is disputed."
+            ],
+            "missingInformation": [],
+            "verificationSteps": [
+              {
+                "text": "Compare the original approval schedule, provider records and available confirmations.",
+                "policyRef": null
+              },
+              {
+                "text": "Document the evidence reviewed and the reason for any conclusion.",
+                "policyRef": null
+              }
+            ],
+            "policies": [],
+            "evidenceRefs": [
+              "SMOKE-5",
+              "APR-01-000043",
+              "TX-01-000043-01",
+              "TX-01-000043-02",
+              "CNF-TX-01-000043-01",
+              "CNF-TX-01-000043-02"
+            ],
+            "uncertainty": "The available records cannot establish the cause or any confirmed loss or recovery. An investigator must verify the evidence.",
+            "humanReviewRequired": true,
+            "validation": {
+              "schema": true,
+              "evidenceCitations": true,
+              "numericalConsistency": true,
+              "method": "Constrained selection and deterministic rendering"
+            }
+          },
+          "checks": {
+            "amountsOk": true,
+            "citationsOk": true,
+            "missingExpected": 0,
+            "missingFound": 0,
+            "humanReview": true
+          }
+        }
+      }
+    }
+  ],
+  "datasetManifest": [
+    {
+      "id": "SMOKE-1",
+      "stratum": "MISSING_PAYMENT",
+      "policyAvailable": true,
+      "approval": "APR-01-000006",
+      "transactions": [],
+      "confirmations": [],
+      "complaints": [],
+      "approvedMinor": 2000000,
+      "confirmedMinor": 0,
+      "differenceMinor": 2000000
+    },
+    {
+      "id": "SMOKE-2",
+      "stratum": "UNDERPAYMENT",
+      "policyAvailable": true,
+      "approval": "APR-01-000122",
+      "transactions": [
+        "TX-01-000122-01"
+      ],
+      "confirmations": [
+        "CNF-TX-01-000122-01"
+      ],
+      "complaints": [],
+      "approvedMinor": 2000000,
+      "confirmedMinor": 1500000,
+      "differenceMinor": 500000
+    },
+    {
+      "id": "SMOKE-3",
+      "stratum": "PENDING_PAYMENT",
+      "policyAvailable": true,
+      "approval": "APR-01-000069",
+      "transactions": [
+        "TX-01-000069-01"
+      ],
+      "confirmations": [],
+      "complaints": [],
+      "approvedMinor": 4000000,
+      "confirmedMinor": 0,
+      "differenceMinor": 4000000
+    },
+    {
+      "id": "SMOKE-4",
+      "stratum": "COMPLAINT_CONFLICT",
+      "policyAvailable": true,
+      "approval": "APR-01-000179",
+      "transactions": [
+        "TX-01-000179-01"
+      ],
+      "confirmations": [
+        "CNF-TX-01-000179-01"
+      ],
+      "complaints": [
+        "CMP-01-000179"
+      ],
+      "approvedMinor": 2500000,
+      "confirmedMinor": 2500000,
+      "differenceMinor": 0
+    },
+    {
+      "id": "SMOKE-5",
+      "stratum": "AUTHORISED_INSTALMENTS",
+      "policyAvailable": true,
+      "approval": "APR-01-000043",
+      "transactions": [
+        "TX-01-000043-01",
+        "TX-01-000043-02"
+      ],
+      "confirmations": [
+        "CNF-TX-01-000043-01",
+        "CNF-TX-01-000043-02"
+      ],
+      "complaints": [],
+      "approvedMinor": 3500000,
+      "confirmedMinor": 3500000,
+      "differenceMinor": 0
+    }
+  ],
+  "warmup": [
+    {
+      "loadMs": null,
+      "totalMs": null,
+      "device": "CPU",
+      "memoryBytes": 1173136342,
+      "vramBytes": 0
+    }
+  ]
+}

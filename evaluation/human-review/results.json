@@ -1,0 +1,55 @@
+{
+  "runId": "holdout-2026-12-30T22-06-07-487Z-885b20d6",
+  "seed": 63890,
+  "cases": 20,
+  "responses": 40,
+  "criterionScores": 280,
+  "preferenceSelections": 20,
+  "comments": 20,
+  "maximumPerCriterion": 100,
+  "maximumPerSystem": 700,
+  "criteria": {
+    "Accuracy": {
+      "A": 62,
+      "C": 68
+    },
+    "Clarity": {
+      "A": 76,
+      "C": 77
+    },
+    "Relevance": {
+      "A": 77,
+      "C": 77
+    },
+    "Actionability": {
+      "A": 81,
+      "C": 76
+    },
+    "Uncertainty": {
+      "A": 62,
+      "C": 68
+    },
+    "Completeness": {
+      "A": 82,
+      "C": 80
+    },
+    "Usefulness": {
+      "A": 62,
+      "C": 66
+    }
+  },
+  "overall": {
+    "A": 502,
+    "C": 512
+  },
+  "preferences": {
+    "A": 6,
+    "C": 14
+  },
+  "higherCaseTotal": {
+    "A": 2,
+    "C": 6,
+    "tied": 12
+  },
+  "tiedCasesPreferringC": 8
+}

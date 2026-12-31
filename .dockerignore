@@ -1,0 +1,14 @@
+.git
+.env
+.env.*
+**/node_modules
+**/.npm-cache
+frontend/.trace-offline-install.cjs
+**/.next
+frontend/out
+data/runtime
+data/synthetic
+test-results
+playwright-report
+**/*.sqlite*
+**/*.db*

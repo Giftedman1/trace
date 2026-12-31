@@ -1,0 +1,517 @@
+{
+  "status": "complete",
+  "failures": [
+    {
+      "caseId": "HOLDOUT-6",
+      "stratum": "OVERPAYMENT",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response omitted available provider transaction evidence.",
+      "raw": "{\"focus\":\"OVERPAYMENT\",\"observations\":[ \"ledger\" ], \"explanations\":[\"OVERPAYMENT\"],\"missing\":[],\"verification\":[ \"compare_records\",\"document_review\",\"CSP-01\",\"CSP-03\",\"CSP-05\"], \"humanReviewRequired\":true}",
+      "expected": {
+        "approvedMinor": 3500000,
+        "confirmedMinor": 4250000,
+        "differenceMinor": -750000,
+        "statuses": [
+          "success"
+        ],
+        "references": [
+          "HOLDOUT-6",
+          "APR-01-000065",
+          "TX-01-000065-01",
+          "CNF-TX-01-000065-01"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-7",
+      "stratum": "POSSIBLE_DUPLICATE",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response omitted available provider transaction evidence.",
+      "raw": "{\"focus\":\"OVERPAYMENT\",\"observations\":[ \"ledger\" ], \"explanations\":[\"OVERPAYMENT\"],\"missing\":[],\"verification\": [\"compare_records\",\"document_review\",\"CSP-05\",\"CSP-08\"],\"humanReviewRequired\":true}",
+      "expected": {
+        "approvedMinor": 3000000,
+        "confirmedMinor": 4500000,
+        "differenceMinor": -1500000,
+        "statuses": [
+          "success",
+          "success"
+        ],
+        "references": [
+          "HOLDOUT-7",
+          "APR-01-000007",
+          "TX-01-000007-01",
+          "TX-01-000007-02",
+          "CNF-TX-01-000007-01",
+          "CNF-TX-01-000007-02"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-10",
+      "stratum": "AMBIGUOUS_MATCH",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response omitted available provider transaction evidence.",
+      "raw": "{\"focus\":\"AMBIGUOUS_MATCH\",\"observations\":[ \"ledger\" ], \"explanations\":[\"AMBIGUOUS_MATCH\"],\"missing\":[\"approval\"],\"verification\":[ \"compare_records\",\"document_review\",\"CSP-02\"],\"humanReviewRequired\":true}",
+      "expected": {
+        "approvedMinor": 0,
+        "confirmedMinor": 3000000,
+        "differenceMinor": -3000000,
+        "statuses": [
+          "success"
+        ],
+        "references": [
+          "HOLDOUT-10",
+          "TX-01-000002-01",
+          "CNF-TX-01-000002-01"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-11",
+      "stratum": "UNAPPROVED_TRANSACTION",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response omitted available provider transaction evidence.",
+      "raw": "{\"focus\":\"UNAPPROVED_TRANSACTION\",\"observations\":[ \"ledger\" ], \"explanations\":[ \"UNAPPROVED_TRANSACTION\" ], \"missing\":[ \"approval\" ], \"verification\":[ \"compare_records\", \"document_review\", \"CSP-01\", \"CSP-08\" ], \"humanReviewRequired\":true }",
+      "expected": {
+        "approvedMinor": 0,
+        "confirmedMinor": 875000,
+        "differenceMinor": -875000,
+        "statuses": [
+          "success"
+        ],
+        "references": [
+          "HOLDOUT-11",
+          "TX-01-000048-X",
+          "CNF-TX-01-000048-X"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-16",
+      "stratum": "IDENTIFIER_MISMATCH",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response omitted available programme policy guidance.",
+      "raw": "{\"focus\": \"IDENTIFIER_MISMATCH\",\"observations\": [\"ledger\",\"transaction_1\",\"confirmation_1\"],\"explanations\": [\"IDENTIFIER_MISMATCH\"],\"missing\": [\"approval\"],\"verification\": [\"compare_records\",\"document_review\"],\"humanReviewRequired\": true}",
+      "expected": {
+        "approvedMinor": 0,
+        "confirmedMinor": 3500000,
+        "differenceMinor": -3500000,
+        "statuses": [
+          "success"
+        ],
+        "references": [
+          "HOLDOUT-16",
+          "TX-01-000141-01",
+          "CNF-TX-01-000141-01"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-22",
+      "stratum": "OVERPAYMENT",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response omitted available provider transaction evidence.",
+      "raw": "{\"focus\":\"OVERPAYMENT\",\"observations\":[ \"ledger\" ], \"explanations\":[\"OVERPAYMENT\"],\"missing\":[],\"verification\":[ \"CSP-01\",\"CSP-03\",\"CSP-05\"], \"humanReviewRequired\":true}",
+      "expected": {
+        "approvedMinor": 3000000,
+        "confirmedMinor": 3750000,
+        "differenceMinor": -750000,
+        "statuses": [
+          "success"
+        ],
+        "references": [
+          "HOLDOUT-22",
+          "APR-01-000085",
+          "TX-01-000085-01",
+          "CNF-TX-01-000085-01"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-26",
+      "stratum": "AMBIGUOUS_MATCH",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response omitted available provider transaction evidence.",
+      "raw": "{\"focus\":\"AMBIGUOUS_MATCH\",\"observations\":[ \"ledger\" ], \"explanations\":[\"AMBIGUOUS_MATCH\"],\"missing\":[\"approval\"],\"verification\":[ \"compare_records\",\"document_review\",\"CSP-02\"],\"humanReviewRequired\":true}",
+      "expected": {
+        "approvedMinor": 0,
+        "confirmedMinor": 3000000,
+        "differenceMinor": -3000000,
+        "statuses": [
+          "success"
+        ],
+        "references": [
+          "HOLDOUT-26",
+          "TX-01-000080-01",
+          "CNF-TX-01-000080-01"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-27",
+      "stratum": "UNAPPROVED_TRANSACTION",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response omitted available provider transaction evidence.",
+      "raw": "{\"focus\":\"UNAPPROVED_TRANSACTION\",\"observations\":[ \"ledger\" ], \"explanations\":[\"UNAPPROVED_TRANSACTION\"],\"missing\":[\"approval\"],\"verification\":[ \"compare_records\",\"document_review\",\"CSP-01\",\"CSP-08\"],\"humanReviewRequired\":true}",
+      "expected": {
+        "approvedMinor": 0,
+        "confirmedMinor": 875000,
+        "differenceMinor": -875000,
+        "statuses": [
+          "success"
+        ],
+        "references": [
+          "HOLDOUT-27",
+          "TX-01-000199-X",
+          "CNF-TX-01-000199-X"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-32",
+      "stratum": "IDENTIFIER_MISMATCH",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response omitted available programme policy guidance.",
+      "raw": "{\"focus\": \"IDENTIFIER_MISMATCH\",\"observations\": [\"ledger\", \"transaction_1\", \"confirmation_1\"], \"explanations\": [\"IDENTIFIER_MISMATCH\"], \"missing\": [\"approval\"], \"verification\": [\"compare_records\", \"document_review\"], \"humanReviewRequired\": true}",
+      "expected": {
+        "approvedMinor": 0,
+        "confirmedMinor": 5000000,
+        "differenceMinor": -5000000,
+        "statuses": [
+          "success"
+        ],
+        "references": [
+          "HOLDOUT-32",
+          "TX-01-000162-01",
+          "CNF-TX-01-000162-01"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-33",
+      "stratum": "MISSING_PAYMENT",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response contains unsupported evidence or guidance.",
+      "raw": "{\"focus\":\"MISSING_PAYMENT\",\"observations\":[ \"ledger\", \"ledger\" ], \"explanations\":[\"MISSING_PAYMENT\"],\"missing\":[\"transaction\",\"confirmation\"],\"verification\":[ \"compare_records\", \"document_review\", \"CSP-01\", \"CSP-02\", \"CSP-04\" ], \"humanReviewRequired\":true}",
+      "expected": {
+        "approvedMinor": 2000000,
+        "confirmedMinor": 0,
+        "differenceMinor": 2000000,
+        "statuses": [],
+        "references": [
+          "HOLDOUT-33",
+          "APR-01-000096"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-35",
+      "stratum": "PENDING_PAYMENT",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response omitted available provider transaction evidence.",
+      "raw": "{\"focus\":\"PENDING_PAYMENT\",\"observations\":[ \"ledger\" ], \"explanations\":[\"PENDING_PAYMENT\",\"DELAYED_SETTLEMENT\"],\"missing\":[\"confirmation\"],\"verification\":[ \"compare_records\",\"document_review\",\"CSP-04\",\"CSP-06\"], \"humanReviewRequired\":true}",
+      "expected": {
+        "approvedMinor": 3500000,
+        "confirmedMinor": 0,
+        "differenceMinor": 3500000,
+        "statuses": [
+          "pending"
+        ],
+        "references": [
+          "HOLDOUT-35",
+          "APR-01-000272",
+          "TX-01-000272-01"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-38",
+      "stratum": "OVERPAYMENT",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response omitted available provider transaction evidence.",
+      "raw": "{\"focus\":\"OVERPAYMENT\",\"observations\":[ \"ledger\" ], \"explanations\":[\"OVERPAYMENT\"],\"missing\":[],\"verification\":[ \"CSP-01\",\"CSP-03\",\"CSP-05\" ], \"humanReviewRequired\":true}",
+      "expected": {
+        "approvedMinor": 2500000,
+        "confirmedMinor": 3250000,
+        "differenceMinor": -750000,
+        "statuses": [
+          "success"
+        ],
+        "references": [
+          "HOLDOUT-38",
+          "APR-01-000105",
+          "TX-01-000105-01",
+          "CNF-TX-01-000105-01"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-40",
+      "stratum": "FAILED_PAYMENT",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response omitted available provider transaction evidence.",
+      "raw": "{\"focus\":\"FAILED_PAYMENT\",\"observations\":[ \"ledger\" ], \"explanations\":[\"FAILED_PAYMENT\"],\"missing\":[\"confirmation\"],\"verification\":[ \"compare_records\",\"document_review\",\"CSP-06\"], \"humanReviewRequired\":true}",
+      "expected": {
+        "approvedMinor": 4000000,
+        "confirmedMinor": 0,
+        "differenceMinor": 4000000,
+        "statuses": [
+          "failed"
+        ],
+        "references": [
+          "HOLDOUT-40",
+          "APR-01-000155",
+          "TX-01-000155-01"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-42",
+      "stratum": "AMBIGUOUS_MATCH",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response omitted available provider transaction evidence.",
+      "raw": "{\"focus\":\"AMBIGUOUS_MATCH\",\"observations\":[ \"ledger\" ], \"explanations\":[\"AMBIGUOUS_MATCH\"],\"missing\":[\"approval\"],\"verification\":[ \"compare_records\",\"document_review\",\"CSP-02\"],\"humanReviewRequired\":true}",
+      "expected": {
+        "approvedMinor": 0,
+        "confirmedMinor": 2000000,
+        "differenceMinor": -2000000,
+        "statuses": [
+          "success"
+        ],
+        "references": [
+          "HOLDOUT-42",
+          "TX-01-000096-01",
+          "CNF-TX-01-000096-01"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-43",
+      "stratum": "UNAPPROVED_TRANSACTION",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response omitted available provider transaction evidence.",
+      "raw": "{\"focus\":\"UNAPPROVED_TRANSACTION\",\"observations\":[ \"ledger\" ], \"explanations\":[ \"UNAPPROVED_TRANSACTION\" ], \"missing\":[ \"approval\" ], \"verification\":[ \"compare_records\", \"document_review\", \"CSP-01\", \"CSP-08\" ], \"humanReviewRequired\":true }",
+      "expected": {
+        "approvedMinor": 0,
+        "confirmedMinor": 875000,
+        "differenceMinor": -875000,
+        "statuses": [
+          "success"
+        ],
+        "references": [
+          "HOLDOUT-43",
+          "TX-01-000332-X",
+          "CNF-TX-01-000332-X"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-48",
+      "stratum": "IDENTIFIER_MISMATCH",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response omitted available programme policy guidance.",
+      "raw": "{\"focus\": \"IDENTIFIER_MISMATCH\",\"observations\": [\"ledger\", \"transaction_1\", \"confirmation_1\"], \"explanations\": [\"IDENTIFIER_MISMATCH\"], \"missing\": [\"approval\"], \"verification\": [\"compare_records\", \"document_review\"], \"humanReviewRequired\": true}",
+      "expected": {
+        "approvedMinor": 0,
+        "confirmedMinor": 2500000,
+        "differenceMinor": -2500000,
+        "statuses": [
+          "success"
+        ],
+        "references": [
+          "HOLDOUT-48",
+          "TX-01-000181-01",
+          "CNF-TX-01-000181-01"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-49",
+      "stratum": "MISSING_PAYMENT",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response contains unsupported evidence or guidance.",
+      "raw": "{\"focus\":\"MISSING_PAYMENT\",\"observations\":[ \"ledger\",\"ledger\"], \"explanations\":[\"MISSING_PAYMENT\"],\"missing\":[\"transaction\",\"confirmation\"],\"verification\":[ \"compare_records\",\"document_review\",\"CSP-01\",\"CSP-02\",\"CSP-04\"], \"humanReviewRequired\":true}",
+      "expected": {
+        "approvedMinor": 4000000,
+        "confirmedMinor": 0,
+        "differenceMinor": 4000000,
+        "statuses": [],
+        "references": [
+          "HOLDOUT-49",
+          "APR-01-000098"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-50",
+      "stratum": "UNDERPAYMENT",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response omitted available provider transaction evidence.",
+      "raw": "{\"focus\":\"UNDERPAYMENT\",\"observations\":[ \"ledger\" ], \"explanations\":[\"UNDERPAYMENT\"],\"missing\":[],\"verification\":[ \"CSP-01\",\"CSP-03\"],\"humanReviewRequired\":true}",
+      "expected": {
+        "approvedMinor": 2000000,
+        "confirmedMinor": 1500000,
+        "differenceMinor": 500000,
+        "statuses": [
+          "success"
+        ],
+        "references": [
+          "HOLDOUT-50",
+          "APR-01-000196",
+          "TX-01-000196-01",
+          "CNF-TX-01-000196-01"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-54",
+      "stratum": "OVERPAYMENT",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response omitted available provider transaction evidence.",
+      "raw": "{\"focus\":\"OVERPAYMENT\",\"observations\":[ \"ledger\" ], \"explanations\":[\"OVERPAYMENT\"],\"missing\":[],\"verification\":[ \"CSP-01\",\"CSP-03\",\"CSP-05\" ], \"humanReviewRequired\":true}",
+      "expected": {
+        "approvedMinor": 2000000,
+        "confirmedMinor": 2750000,
+        "differenceMinor": -750000,
+        "statuses": [
+          "success"
+        ],
+        "references": [
+          "HOLDOUT-54",
+          "APR-01-000177",
+          "TX-01-000177-01",
+          "CNF-TX-01-000177-01"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-55",
+      "stratum": "POSSIBLE_DUPLICATE",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response omitted available provider transaction evidence.",
+      "raw": "{\"focus\":\"POSSIBLE_DUPLICATE\",\"observations\":[ \"ledger\" ], \"explanations\":[\"POSSIBLE_DUPLICATE\"],\"missing\": [], \"verification\": [ \"CSP-03\",\"CSP-05\",\"CSP-08\" ], \"humanReviewRequired\": true}",
+      "expected": {
+        "approvedMinor": 3000000,
+        "confirmedMinor": 3000000,
+        "differenceMinor": 0,
+        "statuses": [
+          "success",
+          "success"
+        ],
+        "references": [
+          "HOLDOUT-55",
+          "APR-01-000086",
+          "TX-01-000086-01",
+          "TX-01-000086-COPY",
+          "CNF-TX-01-000086-01"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-58",
+      "stratum": "AMBIGUOUS_MATCH",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response omitted available provider transaction evidence.",
+      "raw": "{\"focus\":\"AMBIGUOUS_MATCH\",\"observations\":[ \"ledger\" ], \"explanations\":[\"AMBIGUOUS_MATCH\"],\"missing\":[\"approval\"],\"verification\":[ \"compare_records\",\"document_review\",\"CSP-02\"], \"humanReviewRequired\":true}",
+      "expected": {
+        "approvedMinor": 0,
+        "confirmedMinor": 4000000,
+        "differenceMinor": -4000000,
+        "statuses": [
+          "success"
+        ],
+        "references": [
+          "HOLDOUT-58",
+          "TX-01-000098-01",
+          "CNF-TX-01-000098-01"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-59",
+      "stratum": "UNAPPROVED_TRANSACTION",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response omitted available provider transaction evidence.",
+      "raw": "{\"focus\":\"UNAPPROVED_TRANSACTION\",\"observations\":[ \"ledger\" ], \"explanations\":[\"UNAPPROVED_TRANSACTION\"],\"missing\":[\"approval\"],\"verification\":[ \"compare_records\",\"document_review\",\"CSP-01\",\"CSP-08\"],\"humanReviewRequired\":true}",
+      "expected": {
+        "approvedMinor": 0,
+        "confirmedMinor": 875000,
+        "differenceMinor": -875000,
+        "statuses": [
+          "success"
+        ],
+        "references": [
+          "HOLDOUT-59",
+          "TX-01-000372-X",
+          "CNF-TX-01-000372-X"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    }
+  ]
+}

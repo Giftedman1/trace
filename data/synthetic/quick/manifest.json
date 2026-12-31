@@ -1,0 +1,19 @@
+{
+  "synthetic": true,
+  "organisation": "Trace Demonstration Organisation",
+  "programme": "Community Support Programme",
+  "country": "Nigeria",
+  "size": 420,
+  "cycles": 6,
+  "seed": 7406,
+  "anomalyRate": 0.075,
+  "files": {
+    "beneficiaries.csv": 420,
+    "approved_payments.csv": 2520,
+    "provider_transactions.csv": 2666,
+    "payment_confirmations.csv": 2544,
+    "complaints.csv": 12,
+    "ground_truth.csv": 2577,
+    "historical_investigations.csv": 12
+  }
+}

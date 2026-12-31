@@ -1,0 +1,13 @@
+complaint_id,beneficiary_id,related_transaction_id,complaint_date,complaint_text,complaint_category,resolution_status
+CMP-01-000204,BNF-000204,TX-01-000204-01,2026-01-17,Synthetic participant reported no receipt despite a provider success record.,non_receipt,open
+CMP-02-000076,BNF-000076,TX-02-000076-01,2026-02-17,Synthetic participant reported no receipt despite a provider success record.,non_receipt,open
+CMP-02-000139,BNF-000139,TX-02-000139-01,2026-02-17,Synthetic participant reported no receipt despite a provider success record.,non_receipt,open
+CMP-03-000046,BNF-000046,TX-03-000046-01,2026-03-17,Synthetic participant reported no receipt despite a provider success record.,non_receipt,open
+CMP-03-000269,BNF-000269,TX-03-000269-01,2026-03-17,Synthetic participant reported no receipt despite a provider success record.,non_receipt,open
+CMP-04-000281,BNF-000281,TX-04-000281-01,2026-04-17,Synthetic participant reported no receipt despite a provider success record.,non_receipt,open
+CMP-04-000341,BNF-000341,TX-04-000341-01,2026-04-17,Synthetic participant reported no receipt despite a provider success record.,non_receipt,open
+CMP-05-000149,BNF-000149,TX-05-000149-01,2026-05-17,Synthetic participant reported no receipt despite a provider success record.,non_receipt,open
+CMP-05-000170,BNF-000170,TX-05-000170-01,2026-05-17,Synthetic participant reported no receipt despite a provider success record.,non_receipt,open
+CMP-05-000204,BNF-000204,TX-05-000204-01,2026-05-17,Synthetic participant reported no receipt despite a provider success record.,non_receipt,open
+CMP-06-000041,BNF-000041,TX-06-000041-01,2026-06-17,Synthetic participant reported no receipt despite a provider success record.,non_receipt,open
+CMP-06-000304,BNF-000304,TX-06-000304-01,2026-06-17,Synthetic participant reported no receipt despite a provider success record.,non_receipt,open

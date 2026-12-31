@@ -1,0 +1,30 @@
+{
+  "name": "trace",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.14.0" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env backend/server.mjs",
+    "build": "npm --prefix frontend run build",
+    "test": "node --test backend/tests/*.test.mjs tests/*.test.mjs",
+    "test:browser": "node tests/browser.e2e.mjs",
+    "data:quick": "node scripts/generate-data.mjs",
+    "data:full": "node scripts/generate-data.mjs --size 10000 --out data/synthetic/full",
+    "evaluate": "node scripts/evaluate.mjs",
+    "review:aggregate": "node scripts/aggregate-human-review.mjs",
+    "ai:check": "node --env-file-if-exists=.env scripts/local-ai.mjs check",
+    "ai:smoke": "node --env-file-if-exists=.env scripts/local-ai.mjs smoke",
+    "ai:pilot": "node --env-file-if-exists=.env scripts/local-ai.mjs pilot",
+    "ai:evaluate": "node --env-file-if-exists=.env scripts/local-ai.mjs holdout",
+    "ai:evaluate:resume": "node --env-file-if-exists=.env scripts/local-ai.mjs resume",
+    "ai:report": "node --env-file-if-exists=.env scripts/local-ai.mjs report",
+    "test:ai": "node --test tests/intelligence.test.mjs tests/ollama.test.mjs",
+    "test:live": "npm run ai:smoke",
+    "test:live-browser": "node --env-file-if-exists=.env tests/live-browser.mjs",
+    "lint": "node scripts/check-source.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "https://registry.npmjs.org/playwright-core/-/playwright-core-1.66.1.tgz"
+  }
+}

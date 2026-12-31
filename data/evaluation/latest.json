@@ -1,0 +1,587 @@
+{
+  "generatedAt": "2026-12-30T18:43:07.402Z",
+  "synthetic": true,
+  "inputs": {
+    "seed": 41087,
+    "beneficiaries": 725,
+    "cycles": 6,
+    "approvals": 4350,
+    "transactions": 4650,
+    "anomalyRate": 0.11,
+    "asOf": "2026-07-01"
+  },
+  "experiments": {
+    "A": {
+      "name": "Exact reconciliation",
+      "processingMs": 188.41,
+      "detection": {
+        "sampleSize": 9000,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "falsePositiveRate": 0,
+        "falseNegativeRate": 0,
+        "confusionMatrix": {
+          "truePositive": 584,
+          "falsePositive": 0,
+          "trueNegative": 8416,
+          "falseNegative": 0
+        },
+        "categoryConfusionMatrix": {
+          "MATCHED": {
+            "MATCHED": 8416
+          },
+          "UNAPPROVED_TRANSACTION": {
+            "UNAPPROVED_TRANSACTION": 38
+          },
+          "AMBIGUOUS_MATCH": {
+            "UNAPPROVED_TRANSACTION": 61
+          },
+          "IDENTIFIER_MISMATCH": {
+            "IDENTIFIER_MISMATCH": 43
+          },
+          "POSSIBLE_DUPLICATE": {
+            "POSSIBLE_DUPLICATE": 66
+          },
+          "REVERSED_PAYMENT": {
+            "REVERSED_PAYMENT": 34
+          },
+          "OVERPAYMENT": {
+            "OVERPAYMENT": 29
+          },
+          "UNDERPAYMENT": {
+            "UNDERPAYMENT": 42
+          },
+          "MISSING_PAYMENT": {
+            "MISSING_PAYMENT": 141
+          },
+          "FAILED_PAYMENT": {
+            "FAILED_PAYMENT": 39
+          },
+          "PENDING_PAYMENT": {
+            "PENDING_PAYMENT": 33
+          },
+          "DELAYED_SETTLEMENT": {
+            "DELAYED_SETTLEMENT": 32
+          },
+          "COMPLAINT_CONFLICT": {
+            "COMPLAINT_CONFLICT": 26
+          }
+        },
+        "byCategory": {
+          "AMBIGUOUS_MATCH": {
+            "support": 61,
+            "precision": null,
+            "recall": 0,
+            "f1": 0,
+            "falsePositiveRate": 0,
+            "falseNegativeRate": 1,
+            "confusionMatrix": {
+              "truePositive": 0,
+              "falsePositive": 0,
+              "trueNegative": 8939,
+              "falseNegative": 61
+            }
+          },
+          "COMPLAINT_CONFLICT": {
+            "support": 26,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "falsePositiveRate": 0,
+            "falseNegativeRate": 0,
+            "confusionMatrix": {
+              "truePositive": 26,
+              "falsePositive": 0,
+              "trueNegative": 8974,
+              "falseNegative": 0
+            }
+          },
+          "DELAYED_SETTLEMENT": {
+            "support": 32,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "falsePositiveRate": 0,
+            "falseNegativeRate": 0,
+            "confusionMatrix": {
+              "truePositive": 32,
+              "falsePositive": 0,
+              "trueNegative": 8968,
+              "falseNegative": 0
+            }
+          },
+          "FAILED_PAYMENT": {
+            "support": 39,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "falsePositiveRate": 0,
+            "falseNegativeRate": 0,
+            "confusionMatrix": {
+              "truePositive": 39,
+              "falsePositive": 0,
+              "trueNegative": 8961,
+              "falseNegative": 0
+            }
+          },
+          "IDENTIFIER_MISMATCH": {
+            "support": 43,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "falsePositiveRate": 0,
+            "falseNegativeRate": 0,
+            "confusionMatrix": {
+              "truePositive": 43,
+              "falsePositive": 0,
+              "trueNegative": 8957,
+              "falseNegative": 0
+            }
+          },
+          "MATCHED": {
+            "support": 8416,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "falsePositiveRate": 0,
+            "falseNegativeRate": 0,
+            "confusionMatrix": {
+              "truePositive": 8416,
+              "falsePositive": 0,
+              "trueNegative": 584,
+              "falseNegative": 0
+            }
+          },
+          "MISSING_PAYMENT": {
+            "support": 141,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "falsePositiveRate": 0,
+            "falseNegativeRate": 0,
+            "confusionMatrix": {
+              "truePositive": 141,
+              "falsePositive": 0,
+              "trueNegative": 8859,
+              "falseNegative": 0
+            }
+          },
+          "OVERPAYMENT": {
+            "support": 29,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "falsePositiveRate": 0,
+            "falseNegativeRate": 0,
+            "confusionMatrix": {
+              "truePositive": 29,
+              "falsePositive": 0,
+              "trueNegative": 8971,
+              "falseNegative": 0
+            }
+          },
+          "PENDING_PAYMENT": {
+            "support": 33,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "falsePositiveRate": 0,
+            "falseNegativeRate": 0,
+            "confusionMatrix": {
+              "truePositive": 33,
+              "falsePositive": 0,
+              "trueNegative": 8967,
+              "falseNegative": 0
+            }
+          },
+          "POSSIBLE_DUPLICATE": {
+            "support": 66,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "falsePositiveRate": 0,
+            "falseNegativeRate": 0,
+            "confusionMatrix": {
+              "truePositive": 66,
+              "falsePositive": 0,
+              "trueNegative": 8934,
+              "falseNegative": 0
+            }
+          },
+          "REVERSED_PAYMENT": {
+            "support": 34,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "falsePositiveRate": 0,
+            "falseNegativeRate": 0,
+            "confusionMatrix": {
+              "truePositive": 34,
+              "falsePositive": 0,
+              "trueNegative": 8966,
+              "falseNegative": 0
+            }
+          },
+          "UNAPPROVED_TRANSACTION": {
+            "support": 38,
+            "precision": 0.3838383838383838,
+            "recall": 1,
+            "f1": 0.5547445255474452,
+            "falsePositiveRate": 0.0068065164025887075,
+            "falseNegativeRate": 0,
+            "confusionMatrix": {
+              "truePositive": 38,
+              "falsePositive": 61,
+              "trueNegative": 8901,
+              "falseNegative": 0
+            }
+          },
+          "UNDERPAYMENT": {
+            "support": 42,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "falsePositiveRate": 0,
+            "falseNegativeRate": 0,
+            "confusionMatrix": {
+              "truePositive": 42,
+              "falsePositive": 0,
+              "trueNegative": 8958,
+              "falseNegative": 0
+            }
+          }
+        }
+      },
+      "candidates": {
+        "sampleSize": 104,
+        "candidateRecall": 0.41346153846153844,
+        "top1Accuracy": 0.41346153846153844,
+        "top3Accuracy": 0.41346153846153844,
+        "ambiguousMatchRate": 0,
+        "automaticallyMatched": 0,
+        "incorrectAutomaticMatchingRate": null
+      }
+    },
+    "B": {
+      "name": "Approximate match suggestions",
+      "processingMs": 309.14,
+      "detection": {
+        "sampleSize": 9000,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "falsePositiveRate": 0,
+        "falseNegativeRate": 0,
+        "confusionMatrix": {
+          "truePositive": 584,
+          "falsePositive": 0,
+          "trueNegative": 8416,
+          "falseNegative": 0
+        },
+        "categoryConfusionMatrix": {
+          "MATCHED": {
+            "MATCHED": 8416
+          },
+          "UNAPPROVED_TRANSACTION": {
+            "UNAPPROVED_TRANSACTION": 38
+          },
+          "AMBIGUOUS_MATCH": {
+            "AMBIGUOUS_MATCH": 61
+          },
+          "IDENTIFIER_MISMATCH": {
+            "IDENTIFIER_MISMATCH": 43
+          },
+          "POSSIBLE_DUPLICATE": {
+            "POSSIBLE_DUPLICATE": 66
+          },
+          "REVERSED_PAYMENT": {
+            "REVERSED_PAYMENT": 34
+          },
+          "OVERPAYMENT": {
+            "OVERPAYMENT": 29
+          },
+          "UNDERPAYMENT": {
+            "UNDERPAYMENT": 42
+          },
+          "MISSING_PAYMENT": {
+            "MISSING_PAYMENT": 141
+          },
+          "FAILED_PAYMENT": {
+            "FAILED_PAYMENT": 39
+          },
+          "PENDING_PAYMENT": {
+            "PENDING_PAYMENT": 33
+          },
+          "DELAYED_SETTLEMENT": {
+            "DELAYED_SETTLEMENT": 32
+          },
+          "COMPLAINT_CONFLICT": {
+            "COMPLAINT_CONFLICT": 26
+          }
+        },
+        "byCategory": {
+          "AMBIGUOUS_MATCH": {
+            "support": 61,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "falsePositiveRate": 0,
+            "falseNegativeRate": 0,
+            "confusionMatrix": {
+              "truePositive": 61,
+              "falsePositive": 0,
+              "trueNegative": 8939,
+              "falseNegative": 0
+            }
+          },
+          "COMPLAINT_CONFLICT": {
+            "support": 26,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "falsePositiveRate": 0,
+            "falseNegativeRate": 0,
+            "confusionMatrix": {
+              "truePositive": 26,
+              "falsePositive": 0,
+              "trueNegative": 8974,
+              "falseNegative": 0
+            }
+          },
+          "DELAYED_SETTLEMENT": {
+            "support": 32,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "falsePositiveRate": 0,
+            "falseNegativeRate": 0,
+            "confusionMatrix": {
+              "truePositive": 32,
+              "falsePositive": 0,
+              "trueNegative": 8968,
+              "falseNegative": 0
+            }
+          },
+          "FAILED_PAYMENT": {
+            "support": 39,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "falsePositiveRate": 0,
+            "falseNegativeRate": 0,
+            "confusionMatrix": {
+              "truePositive": 39,
+              "falsePositive": 0,
+              "trueNegative": 8961,
+              "falseNegative": 0
+            }
+          },
+          "IDENTIFIER_MISMATCH": {
+            "support": 43,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "falsePositiveRate": 0,
+            "falseNegativeRate": 0,
+            "confusionMatrix": {
+              "truePositive": 43,
+              "falsePositive": 0,
+              "trueNegative": 8957,
+              "falseNegative": 0
+            }
+          },
+          "MATCHED": {
+            "support": 8416,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "falsePositiveRate": 0,
+            "falseNegativeRate": 0,
+            "confusionMatrix": {
+              "truePositive": 8416,
+              "falsePositive": 0,
+              "trueNegative": 584,
+              "falseNegative": 0
+            }
+          },
+          "MISSING_PAYMENT": {
+            "support": 141,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "falsePositiveRate": 0,
+            "falseNegativeRate": 0,
+            "confusionMatrix": {
+              "truePositive": 141,
+              "falsePositive": 0,
+              "trueNegative": 8859,
+              "falseNegative": 0
+            }
+          },
+          "OVERPAYMENT": {
+            "support": 29,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "falsePositiveRate": 0,
+            "falseNegativeRate": 0,
+            "confusionMatrix": {
+              "truePositive": 29,
+              "falsePositive": 0,
+              "trueNegative": 8971,
+              "falseNegative": 0
+            }
+          },
+          "PENDING_PAYMENT": {
+            "support": 33,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "falsePositiveRate": 0,
+            "falseNegativeRate": 0,
+            "confusionMatrix": {
+              "truePositive": 33,
+              "falsePositive": 0,
+              "trueNegative": 8967,
+              "falseNegative": 0
+            }
+          },
+          "POSSIBLE_DUPLICATE": {
+            "support": 66,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "falsePositiveRate": 0,
+            "falseNegativeRate": 0,
+            "confusionMatrix": {
+              "truePositive": 66,
+              "falsePositive": 0,
+              "trueNegative": 8934,
+              "falseNegative": 0
+            }
+          },
+          "REVERSED_PAYMENT": {
+            "support": 34,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "falsePositiveRate": 0,
+            "falseNegativeRate": 0,
+            "confusionMatrix": {
+              "truePositive": 34,
+              "falsePositive": 0,
+              "trueNegative": 8966,
+              "falseNegative": 0
+            }
+          },
+          "UNAPPROVED_TRANSACTION": {
+            "support": 38,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "falsePositiveRate": 0,
+            "falseNegativeRate": 0,
+            "confusionMatrix": {
+              "truePositive": 38,
+              "falsePositive": 0,
+              "trueNegative": 8962,
+              "falseNegative": 0
+            }
+          },
+          "UNDERPAYMENT": {
+            "support": 42,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "falsePositiveRate": 0,
+            "falseNegativeRate": 0,
+            "confusionMatrix": {
+              "truePositive": 42,
+              "falsePositive": 0,
+              "trueNegative": 8958,
+              "falseNegative": 0
+            }
+          }
+        }
+      },
+      "candidates": {
+        "sampleSize": 104,
+        "candidateRecall": 1,
+        "top1Accuracy": 1,
+        "top3Accuracy": 1,
+        "ambiguousMatchRate": 0.7788461538461539,
+        "automaticallyMatched": 0,
+        "incorrectAutomaticMatchingRate": null
+      }
+    },
+    "C": {
+      "name": "Evidence-grounded investigation summaries",
+      "liveStatus": "Live AI evaluation has not been run.",
+      "offlineChecks": {
+        "mode": "Rule-based evidence summary",
+        "sampleSize": 60,
+        "numericalConsistency": 1,
+        "referenceValidity": 1,
+        "missingEvidenceIdentification": 1,
+        "unsupportedFactualClaims": null,
+        "latencyMs": {
+          "median": 0.15,
+          "p95": 0.57
+        },
+        "costs": null,
+        "note": "Automated numeric, reference membership and gap completeness checks. Unsupported prose and usefulness require human assessment."
+      }
+    },
+    "D": {
+      "name": "Investigation queue capacity comparison",
+      "hoursPerInvestigator": 8,
+      "investigators": 2,
+      "durationMinutes": 30,
+      "budgetMinutes": 960,
+      "reservedMinutes": 210,
+      "strategies": [
+        {
+          "name": "Optimised queue",
+          "caseCount": 32,
+          "timeMinutes": 960,
+          "exposureMinor": 130000000,
+          "averageWaitDays": 133.9,
+          "utilization": 1
+        },
+        {
+          "name": "First in, first out",
+          "caseCount": 32,
+          "timeMinutes": 960,
+          "exposureMinor": 56000000,
+          "averageWaitDays": 177,
+          "utilization": 1
+        },
+        {
+          "name": "Highest exposure first",
+          "caseCount": 32,
+          "timeMinutes": 960,
+          "exposureMinor": 160000000,
+          "averageWaitDays": 106.7,
+          "utilization": 1
+        },
+        {
+          "name": "Highest priority first",
+          "caseCount": 32,
+          "timeMinutes": 960,
+          "exposureMinor": 134500000,
+          "averageWaitDays": 133.8,
+          "utilization": 1
+        }
+      ]
+    }
+  },
+  "methodology": [
+    "The fixed evaluation seed differs from the sample workspace seed. Ground truth is passed only to metric computation.",
+    "Binary detection counts any non-matched primary label as detected. The per-category confusion matrix measures exact label agreement.",
+    "Approval-level outcomes and transaction-level unallocated outcomes are separate labeled units. Other transaction units default to MATCHED.",
+    "Candidate metrics cover synthetic transactions with a known intended approval that requires review. An ambiguous candidate list contains multiple suggestions.",
+    "Approximate candidates require human approval. An undefined rate or unavailable measure appears as null.",
+    "Synthetic results depend on prescribed scenarios and do not establish real programme accuracy or recoverable amounts."
+  ]
+}

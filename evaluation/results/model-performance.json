@@ -1,0 +1,48 @@
+{
+  "status": "complete",
+  "model": {
+    "provider": "ollama",
+    "model": "qwen2.5:1.5b",
+    "runtimeVersion": "0.40.26",
+    "timeoutMs": 120000,
+    "cloudAllowed": false,
+    "status": "ready",
+    "modelAvailable": true,
+    "digest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+    "sizeBytes": 986061892,
+    "quantization": "Q4_K_M"
+  },
+  "warmup": [
+    {
+      "loadMs": null,
+      "totalMs": null,
+      "device": "CPU",
+      "memoryBytes": 1173136342,
+      "vramBytes": 0
+    },
+    {
+      "loadMs": null,
+      "totalMs": null,
+      "device": "CPU",
+      "memoryBytes": 1173136342,
+      "vramBytes": 0
+    }
+  ],
+  "latency": {
+    "count": 60,
+    "mean": 12967,
+    "median": 9760,
+    "p95": 24385,
+    "min": 5757,
+    "max": 26616
+  },
+  "tokenRate": {
+    "count": 82,
+    "mean": 12.63,
+    "median": 12.673989551423837,
+    "p95": 13.48526224676064,
+    "min": 10.545785053097275,
+    "max": 13.649137796629535
+  },
+  "localAPICharges": 0
+}

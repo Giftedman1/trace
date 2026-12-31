@@ -1,0 +1,13 @@
+case_id,approval_id,status,resolved_at,note,recovered_amount
+TRC-A-APR-01-000139,APR-01-000139,Resolved,2026-01-27,Synthetic historical review. Source evidence was recorded for the training exercise.,0.00
+TRC-A-APR-02-000182,APR-02-000182,Resolved,2026-02-27,Synthetic historical review. Source evidence was recorded for the training exercise.,0.00
+TRC-A-APR-03-000053,APR-03-000053,Resolved,2026-03-27,Synthetic historical review. Source evidence was recorded for the training exercise.,0.00
+TRC-A-APR-03-000136,APR-03-000136,Resolved,2026-03-27,Synthetic historical review. A simulated provider adjustment was verified in the training exercise.,10000.00
+TRC-A-APR-03-000178,APR-03-000178,Resolved,2026-03-27,Synthetic historical review. Source evidence was recorded for the training exercise.,0.00
+TRC-A-APR-03-000277,APR-03-000277,Resolved,2026-03-27,Synthetic historical review. Source evidence was recorded for the training exercise.,0.00
+TRC-A-APR-03-000297,APR-03-000297,Resolved,2026-03-27,Synthetic historical review. Source evidence was recorded for the training exercise.,0.00
+TRC-A-APR-03-000309,APR-03-000309,Resolved,2026-03-27,Synthetic historical review. Source evidence was recorded for the training exercise.,0.00
+TRC-A-APR-03-000350,APR-03-000350,Resolved,2026-03-27,Synthetic historical review. Source evidence was recorded for the training exercise.,0.00
+TRC-A-APR-04-000189,APR-04-000189,Resolved,2026-04-27,Synthetic historical review. Source evidence was recorded for the training exercise.,0.00
+TRC-A-APR-04-000194,APR-04-000194,Resolved,2026-04-27,Synthetic historical review. A simulated provider adjustment was verified in the training exercise.,12500.00
+TRC-A-APR-04-000408,APR-04-000408,Resolved,2026-04-27,Synthetic historical review. Source evidence was recorded for the training exercise.,0.00

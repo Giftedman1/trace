@@ -1,0 +1,21 @@
+review_id,holdout_case_id,response_1_system,response_1_source,response_2_system,response_2_source,run_id
+R-1,HOLDOUT-1,C,Qwen2.5 1.5B Q4_K_M via local Ollama,A,Trace deterministic rule-based baseline,holdout-2026-12-30T22-06-07-487Z-885b20d6
+R-2,HOLDOUT-2,A,Trace deterministic rule-based baseline,C,Qwen2.5 1.5B Q4_K_M via local Ollama,holdout-2026-12-30T22-06-07-487Z-885b20d6
+R-3,HOLDOUT-3,C,Qwen2.5 1.5B Q4_K_M via local Ollama,A,Trace deterministic rule-based baseline,holdout-2026-12-30T22-06-07-487Z-885b20d6
+R-4,HOLDOUT-4,C,Qwen2.5 1.5B Q4_K_M via local Ollama,A,Trace deterministic rule-based baseline,holdout-2026-12-30T22-06-07-487Z-885b20d6
+R-5,HOLDOUT-5,C,Qwen2.5 1.5B Q4_K_M via local Ollama,A,Trace deterministic rule-based baseline,holdout-2026-12-30T22-06-07-487Z-885b20d6
+R-6,HOLDOUT-6,C,Qwen2.5 1.5B Q4_K_M via local Ollama,A,Trace deterministic rule-based baseline,holdout-2026-12-30T22-06-07-487Z-885b20d6
+R-7,HOLDOUT-7,A,Trace deterministic rule-based baseline,C,Qwen2.5 1.5B Q4_K_M via local Ollama,holdout-2026-12-30T22-06-07-487Z-885b20d6
+R-8,HOLDOUT-8,C,Qwen2.5 1.5B Q4_K_M via local Ollama,A,Trace deterministic rule-based baseline,holdout-2026-12-30T22-06-07-487Z-885b20d6
+R-9,HOLDOUT-9,A,Trace deterministic rule-based baseline,C,Qwen2.5 1.5B Q4_K_M via local Ollama,holdout-2026-12-30T22-06-07-487Z-885b20d6
+R-10,HOLDOUT-10,C,Qwen2.5 1.5B Q4_K_M via local Ollama,A,Trace deterministic rule-based baseline,holdout-2026-12-30T22-06-07-487Z-885b20d6
+R-11,HOLDOUT-11,A,Trace deterministic rule-based baseline,C,Qwen2.5 1.5B Q4_K_M via local Ollama,holdout-2026-12-30T22-06-07-487Z-885b20d6
+R-12,HOLDOUT-12,A,Trace deterministic rule-based baseline,C,Qwen2.5 1.5B Q4_K_M via local Ollama,holdout-2026-12-30T22-06-07-487Z-885b20d6
+R-13,HOLDOUT-13,A,Trace deterministic rule-based baseline,C,Qwen2.5 1.5B Q4_K_M via local Ollama,holdout-2026-12-30T22-06-07-487Z-885b20d6
+R-14,HOLDOUT-14,C,Qwen2.5 1.5B Q4_K_M via local Ollama,A,Trace deterministic rule-based baseline,holdout-2026-12-30T22-06-07-487Z-885b20d6
+R-15,HOLDOUT-15,C,Qwen2.5 1.5B Q4_K_M via local Ollama,A,Trace deterministic rule-based baseline,holdout-2026-12-30T22-06-07-487Z-885b20d6
+R-16,HOLDOUT-16,A,Trace deterministic rule-based baseline,C,Qwen2.5 1.5B Q4_K_M via local Ollama,holdout-2026-12-30T22-06-07-487Z-885b20d6
+R-17,HOLDOUT-17,C,Qwen2.5 1.5B Q4_K_M via local Ollama,A,Trace deterministic rule-based baseline,holdout-2026-12-30T22-06-07-487Z-885b20d6
+R-18,HOLDOUT-18,A,Trace deterministic rule-based baseline,C,Qwen2.5 1.5B Q4_K_M via local Ollama,holdout-2026-12-30T22-06-07-487Z-885b20d6
+R-19,HOLDOUT-19,C,Qwen2.5 1.5B Q4_K_M via local Ollama,A,Trace deterministic rule-based baseline,holdout-2026-12-30T22-06-07-487Z-885b20d6
+R-20,HOLDOUT-20,A,Trace deterministic rule-based baseline,C,Qwen2.5 1.5B Q4_K_M via local Ollama,holdout-2026-12-30T22-06-07-487Z-885b20d6

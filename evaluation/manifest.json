@@ -1,0 +1,93 @@
+{
+  "synthetic": true,
+  "frozenHoldoutSeed": 63890,
+  "reviewCases": 20,
+  "scoring": "AI-assisted and human-reviewed",
+  "artifacts": [
+    {
+      "path": "data/evaluation/latest.json",
+      "description": "Original synthetic reconciliation, offline validation and queue results.",
+      "sha256": "04d4b655d2448c884314a253cf2971aed2a6b050807c7a4f95448fa2cbb655fc"
+    },
+    {
+      "path": "evaluation/fixtures.mjs",
+      "description": "Synthetic smoke, development and frozen holdout fixture selection.",
+      "sha256": "34ed4c0a8936cce9e6d363c09f7a052afa30cb78641b61de64877ef647b64ecf"
+    },
+    {
+      "path": "evaluation/results/runs/holdout-2026-12-30T22-06-07-487Z-885b20d6.json",
+      "description": "Frozen 60-case checkpoint with fixture manifest, stored System A and C responses and model attempt diagnostics.",
+      "sha256": "b419dc201bdbed2faf42fa71c257d3e205b230df570a5e94fef4e30633fb7bcd"
+    },
+    {
+      "path": "evaluation/results/baseline-comparison.json",
+      "description": "Recorded live model metrics and synthetic examples consumed by the application.",
+      "sha256": "7b4503cc96b2062e01ab83aa8f6dc162a038ef810b19d1b2ae389690b492d55a"
+    },
+    {
+      "path": "evaluation/results/live-ai-results.json",
+      "description": "Historical synthetic responses and raw validation attempts.",
+      "sha256": "81bcfc48b34a93ba7a512002bc7b26f32a89353adfe1b4658fa93c2987ed0d78"
+    },
+    {
+      "path": "evaluation/results/live-ai-results.csv",
+      "description": "Flat export of recorded synthetic evaluation outcomes.",
+      "sha256": "2ee03c67f6594390e16bbe3c3e22bb480fcb4414e87c1ad6683945e3d7ccc8f7"
+    },
+    {
+      "path": "evaluation/results/validation-failures.json",
+      "description": "Raw synthetic validation failures and their disposition.",
+      "sha256": "1fd4fcc6bd74ae7ed49091d02b8b8370600b04e70eb895541f86f4bf6acb5021"
+    },
+    {
+      "path": "evaluation/results/model-performance.json",
+      "description": "Model identity and timing measurements.",
+      "sha256": "5b52c8965a5dd3f7b2b7bae966e56525e1aa30caa30a32a44b27252bf50355de"
+    },
+    {
+      "path": "evaluation/results/host-observation.json",
+      "description": "Runtime hardware observation without account or machine identifiers.",
+      "sha256": "b64dc9c55a84159f763ab784ce1240c57cb207c8a7641ed67e5f31444400a9ae"
+    },
+    {
+      "path": "evaluation/human-review/blinded-review.xlsx",
+      "description": "Original unscored synthetic review instrument.",
+      "sha256": "95efee0a2cb1f2b51f3bd9db073402053c5b448fd1ab7cf69c0213521ce5914e"
+    },
+    {
+      "path": "evaluation/human-review/blinding-key.json",
+      "description": "Original seeded position assignments and holdout run identity.",
+      "sha256": "6609ddfd8ddb38d9bfc7c7d4bb9ad2a15e922c715fd3a7a729d39ee36e698db1"
+    },
+    {
+      "path": "evaluation/human-review/unblinding-key.csv",
+      "description": "Verified export of the original assignment key.",
+      "sha256": "857b2e15b7a8423d97209dcdd2ada99b4778651a5a19776a2c7dec7a75c70a56"
+    },
+    {
+      "path": "evaluation/human-review/scores.csv",
+      "description": "Verified 280 scores, 20 preferences and 20 comment-presence flags in original blinded order.",
+      "sha256": "85af4558657bb0fba18c6be0f2915fcf6713d716346a7bfa2c5f12b033320fb8"
+    },
+    {
+      "path": "evaluation/human-review/review-rubric.md",
+      "description": "Original seven-criterion blinded review rubric.",
+      "sha256": "79015c80c3f6ea33ae4d6caf2f74a952cfcb9e0e07c576623fdd72e1b40f517e"
+    },
+    {
+      "path": "evaluation/human-review/results.json",
+      "description": "Reproducible system-level totals generated from the public scores and saved key.",
+      "sha256": "1074a1971b034189d0f9f66e1527e8c2f3043325b8c6fc1a86eade15b4d16004"
+    },
+    {
+      "path": "scripts/aggregate-human-review.mjs",
+      "description": "Read-only aggregation and provenance checks for the completed human review.",
+      "sha256": "63ca985f0bca21ccc287d09ea17d49802440753555db020f8950d52d5d21dd88"
+    }
+  ],
+  "privateSource": {
+    "file": "Trace_Review_Completed.xlsx",
+    "description": "Approved scores, preferences and comments. Raw workbook and comments retained privately. The public score table preserves all ratings and preferences.",
+    "sha256": "b16fb7fe55c93556c72255fbffba38719a37146acdf718f02b98badc85bbe35d"
+  }
+}

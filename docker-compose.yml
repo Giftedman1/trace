@@ -1,0 +1,18 @@
+services:
+  trace:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      TRACE_DEMO: ${TRACE_DEMO:-true}
+      TRACE_DEMO_SIZE: ${TRACE_DEMO_SIZE:-420}
+      TRACE_SECURE_COOKIE: "false"
+      TRACE_ACCOUNTS: ${TRACE_ACCOUNTS:-}
+      AI_ENABLED: ${AI_ENABLED:-false}
+      AI_PROVIDER: ${AI_PROVIDER:-openai}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+    volumes:
+      - trace_data:/app/data/runtime
+volumes:
+  trace_data:

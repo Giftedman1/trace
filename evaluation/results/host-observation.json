@@ -1,0 +1,24 @@
+{
+  "measuredAt": "2026-12-30T22:12:35.1184314Z",
+  "method": "Windows Get-Process, per-process working set and peak since process start, during the held-out run. Linux and GPU were not tested.",
+  "device": "CPU",
+  "model": {
+    "name": "qwen2.5:1.5b",
+    "digest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+    "size": 1173136342,
+    "size_vram": 0,
+    "context_length": 4096
+  },
+  "processes": [
+    {
+      "ProcessName": "llama-server",
+      "WorkingSet64": 1995153408,
+      "PeakWorkingSet64": 2013401088
+    },
+    {
+      "ProcessName": "ollama",
+      "WorkingSet64": 60186624,
+      "PeakWorkingSet64": 60186624
+    }
+  ]
+}

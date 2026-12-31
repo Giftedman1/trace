@@ -1,0 +1,3 @@
+approval_id,beneficiary_id,programme_id,payment_cycle,approved_amount,approval_date,currency,approval_status
+TRAIN-APPROVAL-001,TRAIN-REVIEW-001,CSP-NG,2026-06,25000.50,2026-06-05,NGN,approved
+TRAIN-APPROVAL-002,TRAIN-REVIEW-002,CSP-NG,2026-06,30000.00,2026-06-05,NGN,approved

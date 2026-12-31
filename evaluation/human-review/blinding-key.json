@@ -1,0 +1,165 @@
+{
+  "runId": "holdout-2026-12-30T22-06-07-487Z-885b20d6",
+  "assignments": [
+    {
+      "id": "R-1",
+      "case": "HOLDOUT-1",
+      "order": [
+        "C",
+        "A"
+      ]
+    },
+    {
+      "id": "R-2",
+      "case": "HOLDOUT-2",
+      "order": [
+        "A",
+        "C"
+      ]
+    },
+    {
+      "id": "R-3",
+      "case": "HOLDOUT-3",
+      "order": [
+        "C",
+        "A"
+      ]
+    },
+    {
+      "id": "R-4",
+      "case": "HOLDOUT-4",
+      "order": [
+        "C",
+        "A"
+      ]
+    },
+    {
+      "id": "R-5",
+      "case": "HOLDOUT-5",
+      "order": [
+        "C",
+        "A"
+      ]
+    },
+    {
+      "id": "R-6",
+      "case": "HOLDOUT-6",
+      "order": [
+        "C",
+        "A"
+      ]
+    },
+    {
+      "id": "R-7",
+      "case": "HOLDOUT-7",
+      "order": [
+        "A",
+        "C"
+      ]
+    },
+    {
+      "id": "R-8",
+      "case": "HOLDOUT-8",
+      "order": [
+        "C",
+        "A"
+      ]
+    },
+    {
+      "id": "R-9",
+      "case": "HOLDOUT-9",
+      "order": [
+        "A",
+        "C"
+      ]
+    },
+    {
+      "id": "R-10",
+      "case": "HOLDOUT-10",
+      "order": [
+        "C",
+        "A"
+      ]
+    },
+    {
+      "id": "R-11",
+      "case": "HOLDOUT-11",
+      "order": [
+        "A",
+        "C"
+      ]
+    },
+    {
+      "id": "R-12",
+      "case": "HOLDOUT-12",
+      "order": [
+        "A",
+        "C"
+      ]
+    },
+    {
+      "id": "R-13",
+      "case": "HOLDOUT-13",
+      "order": [
+        "A",
+        "C"
+      ]
+    },
+    {
+      "id": "R-14",
+      "case": "HOLDOUT-14",
+      "order": [
+        "C",
+        "A"
+      ]
+    },
+    {
+      "id": "R-15",
+      "case": "HOLDOUT-15",
+      "order": [
+        "C",
+        "A"
+      ]
+    },
+    {
+      "id": "R-16",
+      "case": "HOLDOUT-16",
+      "order": [
+        "A",
+        "C"
+      ]
+    },
+    {
+      "id": "R-17",
+      "case": "HOLDOUT-17",
+      "order": [
+        "C",
+        "A"
+      ]
+    },
+    {
+      "id": "R-18",
+      "case": "HOLDOUT-18",
+      "order": [
+        "A",
+        "C"
+      ]
+    },
+    {
+      "id": "R-19",
+      "case": "HOLDOUT-19",
+      "order": [
+        "C",
+        "A"
+      ]
+    },
+    {
+      "id": "R-20",
+      "case": "HOLDOUT-20",
+      "order": [
+        "A",
+        "C"
+      ]
+    }
+  ]
+}

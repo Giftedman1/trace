@@ -1,0 +1,4 @@
+# Keep frozen benchmark bytes, review inputs and checksummed source files stable across checkouts.
+/evaluation/** -text
+/data/evaluation/latest.json -text
+/scripts/aggregate-human-review.mjs -text

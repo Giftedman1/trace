@@ -1,0 +1,993 @@
+{
+  "id": "holdout-2026-12-30T22-06-07-487Z-885b20d6",
+  "status": "complete",
+  "model": {
+    "provider": "ollama",
+    "model": "qwen2.5:1.5b",
+    "runtimeVersion": "0.40.26",
+    "timeoutMs": 120000,
+    "cloudAllowed": false,
+    "status": "ready",
+    "modelAvailable": true,
+    "digest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+    "sizeBytes": 986061892,
+    "quantization": "Q4_K_M"
+  },
+  "settings": {
+    "contextLength": 4096,
+    "maxOutputTokens": 320,
+    "temperature": 0,
+    "timeoutMs": 120000,
+    "maxRetries": 1,
+    "concurrency": 1,
+    "samplingSeed": 42
+  },
+  "dataset": {
+    "seed": 63890,
+    "size": 60
+  },
+  "hardware": {
+    "os": "Windows 11 Pro",
+    "release": "10.0.26300",
+    "arch": "x64",
+    "processor": "11th Gen Intel(R) Core(TM) i7-1185G7 @ 3.00GHz",
+    "threads": 8,
+    "ramBytes": 16531197952,
+    "availableRamBytes": 1503322112,
+    "node": "v22.23.3",
+    "devicePolicy": "Local Ollama. Runtime device requires /api/ps or server-log verification."
+  },
+  "promptVersion": "trace-investigation-ollama-v2",
+  "start": "2026-12-30T22:06:07.493Z",
+  "finish": "2026-12-30T22:20:28.546Z",
+  "activeRuntimeMs": 779726,
+  "warmup": [
+    {
+      "loadMs": null,
+      "totalMs": null,
+      "device": "CPU",
+      "memoryBytes": 1173136342,
+      "vramBytes": 0
+    },
+    {
+      "loadMs": null,
+      "totalMs": null,
+      "device": "CPU",
+      "memoryBytes": 1173136342,
+      "vramBytes": 0
+    }
+  ],
+  "completedCases": 60,
+  "reviewerCases": 20,
+  "localAPICharges": 0,
+  "lowestObservedFreeRamBytes": 227680256,
+  "stats": {
+    "A": {
+      "attempted": 60,
+      "accepted": 60,
+      "responseAttempts": 0,
+      "modelTextAttempts": 0,
+      "netAttempts": 0,
+      "firstAccepted": {
+        "numerator": 0,
+        "denominator": 60,
+        "value": 0,
+        "definition": "Cases accepted on attempt one / cases attempted."
+      },
+      "firstJson": {
+        "numerator": 0,
+        "denominator": 60,
+        "value": 0,
+        "definition": "Cases with parsed JSON on attempt one / cases attempted, including timeouts."
+      },
+      "finalJson": {
+        "numerator": 0,
+        "denominator": 60,
+        "value": 0,
+        "definition": "Cases with parsed JSON on the last attempt / cases attempted."
+      },
+      "validationFailure": {
+        "numerator": 0,
+        "denominator": 60,
+        "value": 0,
+        "definition": "Cases with at least one failed grounding check / cases attempted."
+      },
+      "timeout": {
+        "numerator": 0,
+        "denominator": 60,
+        "value": 0,
+        "definition": "Cases with at least one timeout / cases attempted."
+      },
+      "retry": {
+        "numerator": 0,
+        "denominator": 60,
+        "value": 0,
+        "definition": "Cases retried at least once / cases attempted."
+      },
+      "fallback": {
+        "numerator": 0,
+        "denominator": 60,
+        "value": 0,
+        "definition": "Cases displayed as fallback / cases attempted."
+      },
+      "success": {
+        "numerator": 60,
+        "denominator": 60,
+        "value": 1,
+        "definition": "Outputs meeting the system acceptance criteria / cases attempted. Model fallbacks are excluded from acceptance."
+      },
+      "financial": {
+        "numerator": 60,
+        "denominator": 60,
+        "value": 1,
+        "definition": "Accepted outputs matching all three integer ledger values / accepted outputs."
+      },
+      "citations": {
+        "numerator": 60,
+        "denominator": 60,
+        "value": 1,
+        "definition": "Accepted outputs with supported citations / accepted outputs."
+      },
+      "missingEvidence": {
+        "numerator": 31,
+        "denominator": 31,
+        "value": 1,
+        "definition": "Correctly listed absent record types / expected absent record types in accepted outputs."
+      },
+      "humanReview": {
+        "numerator": 60,
+        "denominator": 60,
+        "value": 1,
+        "definition": "Accepted outputs requiring review / accepted outputs."
+      },
+      "rawDiagnostics": {
+        "attemptedReferences": 0,
+        "invalidReferences": 0,
+        "invalidRecommendations": 0,
+        "unsupportedMoneyMarker": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "definition": "Parsed attempts containing a marker in unsolicited fields / all parsed attempts. Markers flag review and do not independently establish claims."
+        },
+        "statusMarker": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "definition": "Parsed attempts containing a marker in unsolicited fields / all parsed attempts. Markers flag review and do not independently establish claims."
+        },
+        "dateMarker": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "definition": "Parsed attempts containing a marker in unsolicited fields / all parsed attempts. Markers flag review and do not independently establish claims."
+        },
+        "recoveryMarker": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "definition": "Parsed attempts containing a marker in unsolicited fields / all parsed attempts. Markers flag review and do not independently establish claims."
+        },
+        "fraudMarker": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null,
+          "definition": "Parsed attempts containing a marker in unsolicited fields / all parsed attempts. Markers flag review and do not independently establish claims."
+        }
+      },
+      "latencyMs": {
+        "count": 60,
+        "mean": 1,
+        "median": 0,
+        "p95": 1,
+        "min": 0,
+        "max": 31
+      },
+      "loadMs": {
+        "count": 0,
+        "mean": null,
+        "median": null,
+        "p95": null,
+        "min": null,
+        "max": null
+      },
+      "inputTokens": {
+        "count": 0,
+        "mean": null,
+        "median": null,
+        "p95": null,
+        "min": null,
+        "max": null
+      },
+      "outputTokens": {
+        "count": 0,
+        "mean": null,
+        "median": null,
+        "p95": null,
+        "min": null,
+        "max": null
+      },
+      "tokensPerSecond": {
+        "count": 0,
+        "mean": null,
+        "median": null,
+        "p95": null,
+        "min": null,
+        "max": null
+      }
+    },
+    "C": {
+      "attempted": 60,
+      "accepted": 60,
+      "responseAttempts": 82,
+      "modelTextAttempts": 82,
+      "netAttempts": 82,
+      "firstAccepted": {
+        "numerator": 38,
+        "denominator": 60,
+        "value": 0.6333333333333333,
+        "definition": "Cases accepted on attempt one / cases attempted."
+      },
+      "firstJson": {
+        "numerator": 60,
+        "denominator": 60,
+        "value": 1,
+        "definition": "Cases with parsed JSON on attempt one / cases attempted, including timeouts."
+      },
+      "finalJson": {
+        "numerator": 60,
+        "denominator": 60,
+        "value": 1,
+        "definition": "Cases with parsed JSON on the last attempt / cases attempted."
+      },
+      "validationFailure": {
+        "numerator": 22,
+        "denominator": 60,
+        "value": 0.36666666666666664,
+        "definition": "Cases with at least one failed grounding check / cases attempted."
+      },
+      "timeout": {
+        "numerator": 0,
+        "denominator": 60,
+        "value": 0,
+        "definition": "Cases with at least one timeout / cases attempted."
+      },
+      "retry": {
+        "numerator": 22,
+        "denominator": 60,
+        "value": 0.36666666666666664,
+        "definition": "Cases retried at least once / cases attempted."
+      },
+      "fallback": {
+        "numerator": 0,
+        "denominator": 60,
+        "value": 0,
+        "definition": "Cases displayed as fallback / cases attempted."
+      },
+      "success": {
+        "numerator": 60,
+        "denominator": 60,
+        "value": 1,
+        "definition": "Outputs meeting the system acceptance criteria / cases attempted. Model fallbacks are excluded from acceptance."
+      },
+      "financial": {
+        "numerator": 60,
+        "denominator": 60,
+        "value": 1,
+        "definition": "Accepted outputs matching all three integer ledger values / accepted outputs."
+      },
+      "citations": {
+        "numerator": 60,
+        "denominator": 60,
+        "value": 1,
+        "definition": "Accepted outputs with supported citations / accepted outputs."
+      },
+      "missingEvidence": {
+        "numerator": 31,
+        "denominator": 31,
+        "value": 1,
+        "definition": "Correctly listed absent record types / expected absent record types in accepted outputs."
+      },
+      "humanReview": {
+        "numerator": 60,
+        "denominator": 60,
+        "value": 1,
+        "definition": "Accepted outputs requiring review / accepted outputs."
+      },
+      "rawDiagnostics": {
+        "attemptedReferences": 191,
+        "invalidReferences": 0,
+        "invalidRecommendations": 0,
+        "unsupportedMoneyMarker": {
+          "numerator": 0,
+          "denominator": 82,
+          "value": 0,
+          "definition": "Parsed attempts containing a marker in unsolicited fields / all parsed attempts. Markers flag review and do not independently establish claims."
+        },
+        "statusMarker": {
+          "numerator": 0,
+          "denominator": 82,
+          "value": 0,
+          "definition": "Parsed attempts containing a marker in unsolicited fields / all parsed attempts. Markers flag review and do not independently establish claims."
+        },
+        "dateMarker": {
+          "numerator": 0,
+          "denominator": 82,
+          "value": 0,
+          "definition": "Parsed attempts containing a marker in unsolicited fields / all parsed attempts. Markers flag review and do not independently establish claims."
+        },
+        "recoveryMarker": {
+          "numerator": 0,
+          "denominator": 82,
+          "value": 0,
+          "definition": "Parsed attempts containing a marker in unsolicited fields / all parsed attempts. Markers flag review and do not independently establish claims."
+        },
+        "fraudMarker": {
+          "numerator": 0,
+          "denominator": 82,
+          "value": 0,
+          "definition": "Parsed attempts containing a marker in unsolicited fields / all parsed attempts. Markers flag review and do not independently establish claims."
+        }
+      },
+      "latencyMs": {
+        "count": 60,
+        "mean": 12967,
+        "median": 9760,
+        "p95": 24385,
+        "min": 5757,
+        "max": 26616
+      },
+      "loadMs": {
+        "count": 82,
+        "mean": 16.83,
+        "median": 15.97595,
+        "p95": 24.3421,
+        "min": 10.0703,
+        "max": 30.8643
+      },
+      "inputTokens": {
+        "count": 82,
+        "mean": 533.24,
+        "median": 500,
+        "p95": 705,
+        "min": 358,
+        "max": 788
+      },
+      "outputTokens": {
+        "count": 82,
+        "mean": 75.89,
+        "median": 72.5,
+        "p95": 107,
+        "min": 48,
+        "max": 109
+      },
+      "tokensPerSecond": {
+        "count": 82,
+        "mean": 12.63,
+        "median": 12.673989551423837,
+        "p95": 13.48526224676064,
+        "min": 10.545785053097275,
+        "max": 13.649137796629535
+      }
+    }
+  },
+  "latencySamples": [
+    6330,
+    10418,
+    10496,
+    9786,
+    9441,
+    23500,
+    23537,
+    8124,
+    8322,
+    18260,
+    22062,
+    7916,
+    6472,
+    6572,
+    8815,
+    17481,
+    5757,
+    9723,
+    5852,
+    9874,
+    8028,
+    20323,
+    12091,
+    7132,
+    8018,
+    17866,
+    20182,
+    8350,
+    7039,
+    7213,
+    8264,
+    18507,
+    24469,
+    9734,
+    24385,
+    10243,
+    8293,
+    23155,
+    6837,
+    17678,
+    8030,
+    19270,
+    21563,
+    8329,
+    7206,
+    6068,
+    8369,
+    18795,
+    24665,
+    17901,
+    11019,
+    10176,
+    9031,
+    24154,
+    26616,
+    8279,
+    8431,
+    19960,
+    14389,
+    9224
+  ],
+  "findings": {
+    "unsupportedFreeFormClaims": null,
+    "explanationQuality": null,
+    "reason": "Constrained selections have no free-form claim field. Independent reviewer scores are pending."
+  },
+  "failures": [
+    {
+      "caseId": "HOLDOUT-6",
+      "stratum": "OVERPAYMENT",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response omitted available provider transaction evidence.",
+      "raw": "{\"focus\":\"OVERPAYMENT\",\"observations\":[ \"ledger\" ], \"explanations\":[\"OVERPAYMENT\"],\"missing\":[],\"verification\":[ \"compare_records\",\"document_review\",\"CSP-01\",\"CSP-03\",\"CSP-05\"], \"humanReviewRequired\":true}",
+      "expected": {
+        "approvedMinor": 3500000,
+        "confirmedMinor": 4250000,
+        "differenceMinor": -750000,
+        "statuses": [
+          "success"
+        ],
+        "references": [
+          "HOLDOUT-6",
+          "APR-01-000065",
+          "TX-01-000065-01",
+          "CNF-TX-01-000065-01"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-7",
+      "stratum": "POSSIBLE_DUPLICATE",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response omitted available provider transaction evidence.",
+      "raw": "{\"focus\":\"OVERPAYMENT\",\"observations\":[ \"ledger\" ], \"explanations\":[\"OVERPAYMENT\"],\"missing\":[],\"verification\": [\"compare_records\",\"document_review\",\"CSP-05\",\"CSP-08\"],\"humanReviewRequired\":true}",
+      "expected": {
+        "approvedMinor": 3000000,
+        "confirmedMinor": 4500000,
+        "differenceMinor": -1500000,
+        "statuses": [
+          "success",
+          "success"
+        ],
+        "references": [
+          "HOLDOUT-7",
+          "APR-01-000007",
+          "TX-01-000007-01",
+          "TX-01-000007-02",
+          "CNF-TX-01-000007-01",
+          "CNF-TX-01-000007-02"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-10",
+      "stratum": "AMBIGUOUS_MATCH",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response omitted available provider transaction evidence.",
+      "raw": "{\"focus\":\"AMBIGUOUS_MATCH\",\"observations\":[ \"ledger\" ], \"explanations\":[\"AMBIGUOUS_MATCH\"],\"missing\":[\"approval\"],\"verification\":[ \"compare_records\",\"document_review\",\"CSP-02\"],\"humanReviewRequired\":true}",
+      "expected": {
+        "approvedMinor": 0,
+        "confirmedMinor": 3000000,
+        "differenceMinor": -3000000,
+        "statuses": [
+          "success"
+        ],
+        "references": [
+          "HOLDOUT-10",
+          "TX-01-000002-01",
+          "CNF-TX-01-000002-01"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-11",
+      "stratum": "UNAPPROVED_TRANSACTION",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response omitted available provider transaction evidence.",
+      "raw": "{\"focus\":\"UNAPPROVED_TRANSACTION\",\"observations\":[ \"ledger\" ], \"explanations\":[ \"UNAPPROVED_TRANSACTION\" ], \"missing\":[ \"approval\" ], \"verification\":[ \"compare_records\", \"document_review\", \"CSP-01\", \"CSP-08\" ], \"humanReviewRequired\":true }",
+      "expected": {
+        "approvedMinor": 0,
+        "confirmedMinor": 875000,
+        "differenceMinor": -875000,
+        "statuses": [
+          "success"
+        ],
+        "references": [
+          "HOLDOUT-11",
+          "TX-01-000048-X",
+          "CNF-TX-01-000048-X"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-16",
+      "stratum": "IDENTIFIER_MISMATCH",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response omitted available programme policy guidance.",
+      "raw": "{\"focus\": \"IDENTIFIER_MISMATCH\",\"observations\": [\"ledger\",\"transaction_1\",\"confirmation_1\"],\"explanations\": [\"IDENTIFIER_MISMATCH\"],\"missing\": [\"approval\"],\"verification\": [\"compare_records\",\"document_review\"],\"humanReviewRequired\": true}",
+      "expected": {
+        "approvedMinor": 0,
+        "confirmedMinor": 3500000,
+        "differenceMinor": -3500000,
+        "statuses": [
+          "success"
+        ],
+        "references": [
+          "HOLDOUT-16",
+          "TX-01-000141-01",
+          "CNF-TX-01-000141-01"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-22",
+      "stratum": "OVERPAYMENT",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response omitted available provider transaction evidence.",
+      "raw": "{\"focus\":\"OVERPAYMENT\",\"observations\":[ \"ledger\" ], \"explanations\":[\"OVERPAYMENT\"],\"missing\":[],\"verification\":[ \"CSP-01\",\"CSP-03\",\"CSP-05\"], \"humanReviewRequired\":true}",
+      "expected": {
+        "approvedMinor": 3000000,
+        "confirmedMinor": 3750000,
+        "differenceMinor": -750000,
+        "statuses": [
+          "success"
+        ],
+        "references": [
+          "HOLDOUT-22",
+          "APR-01-000085",
+          "TX-01-000085-01",
+          "CNF-TX-01-000085-01"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-26",
+      "stratum": "AMBIGUOUS_MATCH",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response omitted available provider transaction evidence.",
+      "raw": "{\"focus\":\"AMBIGUOUS_MATCH\",\"observations\":[ \"ledger\" ], \"explanations\":[\"AMBIGUOUS_MATCH\"],\"missing\":[\"approval\"],\"verification\":[ \"compare_records\",\"document_review\",\"CSP-02\"],\"humanReviewRequired\":true}",
+      "expected": {
+        "approvedMinor": 0,
+        "confirmedMinor": 3000000,
+        "differenceMinor": -3000000,
+        "statuses": [
+          "success"
+        ],
+        "references": [
+          "HOLDOUT-26",
+          "TX-01-000080-01",
+          "CNF-TX-01-000080-01"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-27",
+      "stratum": "UNAPPROVED_TRANSACTION",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response omitted available provider transaction evidence.",
+      "raw": "{\"focus\":\"UNAPPROVED_TRANSACTION\",\"observations\":[ \"ledger\" ], \"explanations\":[\"UNAPPROVED_TRANSACTION\"],\"missing\":[\"approval\"],\"verification\":[ \"compare_records\",\"document_review\",\"CSP-01\",\"CSP-08\"],\"humanReviewRequired\":true}",
+      "expected": {
+        "approvedMinor": 0,
+        "confirmedMinor": 875000,
+        "differenceMinor": -875000,
+        "statuses": [
+          "success"
+        ],
+        "references": [
+          "HOLDOUT-27",
+          "TX-01-000199-X",
+          "CNF-TX-01-000199-X"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-32",
+      "stratum": "IDENTIFIER_MISMATCH",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response omitted available programme policy guidance.",
+      "raw": "{\"focus\": \"IDENTIFIER_MISMATCH\",\"observations\": [\"ledger\", \"transaction_1\", \"confirmation_1\"], \"explanations\": [\"IDENTIFIER_MISMATCH\"], \"missing\": [\"approval\"], \"verification\": [\"compare_records\", \"document_review\"], \"humanReviewRequired\": true}",
+      "expected": {
+        "approvedMinor": 0,
+        "confirmedMinor": 5000000,
+        "differenceMinor": -5000000,
+        "statuses": [
+          "success"
+        ],
+        "references": [
+          "HOLDOUT-32",
+          "TX-01-000162-01",
+          "CNF-TX-01-000162-01"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-33",
+      "stratum": "MISSING_PAYMENT",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response contains unsupported evidence or guidance.",
+      "raw": "{\"focus\":\"MISSING_PAYMENT\",\"observations\":[ \"ledger\", \"ledger\" ], \"explanations\":[\"MISSING_PAYMENT\"],\"missing\":[\"transaction\",\"confirmation\"],\"verification\":[ \"compare_records\", \"document_review\", \"CSP-01\", \"CSP-02\", \"CSP-04\" ], \"humanReviewRequired\":true}",
+      "expected": {
+        "approvedMinor": 2000000,
+        "confirmedMinor": 0,
+        "differenceMinor": 2000000,
+        "statuses": [],
+        "references": [
+          "HOLDOUT-33",
+          "APR-01-000096"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-35",
+      "stratum": "PENDING_PAYMENT",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response omitted available provider transaction evidence.",
+      "raw": "{\"focus\":\"PENDING_PAYMENT\",\"observations\":[ \"ledger\" ], \"explanations\":[\"PENDING_PAYMENT\",\"DELAYED_SETTLEMENT\"],\"missing\":[\"confirmation\"],\"verification\":[ \"compare_records\",\"document_review\",\"CSP-04\",\"CSP-06\"], \"humanReviewRequired\":true}",
+      "expected": {
+        "approvedMinor": 3500000,
+        "confirmedMinor": 0,
+        "differenceMinor": 3500000,
+        "statuses": [
+          "pending"
+        ],
+        "references": [
+          "HOLDOUT-35",
+          "APR-01-000272",
+          "TX-01-000272-01"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-38",
+      "stratum": "OVERPAYMENT",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response omitted available provider transaction evidence.",
+      "raw": "{\"focus\":\"OVERPAYMENT\",\"observations\":[ \"ledger\" ], \"explanations\":[\"OVERPAYMENT\"],\"missing\":[],\"verification\":[ \"CSP-01\",\"CSP-03\",\"CSP-05\" ], \"humanReviewRequired\":true}",
+      "expected": {
+        "approvedMinor": 2500000,
+        "confirmedMinor": 3250000,
+        "differenceMinor": -750000,
+        "statuses": [
+          "success"
+        ],
+        "references": [
+          "HOLDOUT-38",
+          "APR-01-000105",
+          "TX-01-000105-01",
+          "CNF-TX-01-000105-01"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-40",
+      "stratum": "FAILED_PAYMENT",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response omitted available provider transaction evidence.",
+      "raw": "{\"focus\":\"FAILED_PAYMENT\",\"observations\":[ \"ledger\" ], \"explanations\":[\"FAILED_PAYMENT\"],\"missing\":[\"confirmation\"],\"verification\":[ \"compare_records\",\"document_review\",\"CSP-06\"], \"humanReviewRequired\":true}",
+      "expected": {
+        "approvedMinor": 4000000,
+        "confirmedMinor": 0,
+        "differenceMinor": 4000000,
+        "statuses": [
+          "failed"
+        ],
+        "references": [
+          "HOLDOUT-40",
+          "APR-01-000155",
+          "TX-01-000155-01"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-42",
+      "stratum": "AMBIGUOUS_MATCH",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response omitted available provider transaction evidence.",
+      "raw": "{\"focus\":\"AMBIGUOUS_MATCH\",\"observations\":[ \"ledger\" ], \"explanations\":[\"AMBIGUOUS_MATCH\"],\"missing\":[\"approval\"],\"verification\":[ \"compare_records\",\"document_review\",\"CSP-02\"],\"humanReviewRequired\":true}",
+      "expected": {
+        "approvedMinor": 0,
+        "confirmedMinor": 2000000,
+        "differenceMinor": -2000000,
+        "statuses": [
+          "success"
+        ],
+        "references": [
+          "HOLDOUT-42",
+          "TX-01-000096-01",
+          "CNF-TX-01-000096-01"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-43",
+      "stratum": "UNAPPROVED_TRANSACTION",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response omitted available provider transaction evidence.",
+      "raw": "{\"focus\":\"UNAPPROVED_TRANSACTION\",\"observations\":[ \"ledger\" ], \"explanations\":[ \"UNAPPROVED_TRANSACTION\" ], \"missing\":[ \"approval\" ], \"verification\":[ \"compare_records\", \"document_review\", \"CSP-01\", \"CSP-08\" ], \"humanReviewRequired\":true }",
+      "expected": {
+        "approvedMinor": 0,
+        "confirmedMinor": 875000,
+        "differenceMinor": -875000,
+        "statuses": [
+          "success"
+        ],
+        "references": [
+          "HOLDOUT-43",
+          "TX-01-000332-X",
+          "CNF-TX-01-000332-X"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-48",
+      "stratum": "IDENTIFIER_MISMATCH",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response omitted available programme policy guidance.",
+      "raw": "{\"focus\": \"IDENTIFIER_MISMATCH\",\"observations\": [\"ledger\", \"transaction_1\", \"confirmation_1\"], \"explanations\": [\"IDENTIFIER_MISMATCH\"], \"missing\": [\"approval\"], \"verification\": [\"compare_records\", \"document_review\"], \"humanReviewRequired\": true}",
+      "expected": {
+        "approvedMinor": 0,
+        "confirmedMinor": 2500000,
+        "differenceMinor": -2500000,
+        "statuses": [
+          "success"
+        ],
+        "references": [
+          "HOLDOUT-48",
+          "TX-01-000181-01",
+          "CNF-TX-01-000181-01"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-49",
+      "stratum": "MISSING_PAYMENT",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response contains unsupported evidence or guidance.",
+      "raw": "{\"focus\":\"MISSING_PAYMENT\",\"observations\":[ \"ledger\",\"ledger\"], \"explanations\":[\"MISSING_PAYMENT\"],\"missing\":[\"transaction\",\"confirmation\"],\"verification\":[ \"compare_records\",\"document_review\",\"CSP-01\",\"CSP-02\",\"CSP-04\"], \"humanReviewRequired\":true}",
+      "expected": {
+        "approvedMinor": 4000000,
+        "confirmedMinor": 0,
+        "differenceMinor": 4000000,
+        "statuses": [],
+        "references": [
+          "HOLDOUT-49",
+          "APR-01-000098"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-50",
+      "stratum": "UNDERPAYMENT",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response omitted available provider transaction evidence.",
+      "raw": "{\"focus\":\"UNDERPAYMENT\",\"observations\":[ \"ledger\" ], \"explanations\":[\"UNDERPAYMENT\"],\"missing\":[],\"verification\":[ \"CSP-01\",\"CSP-03\"],\"humanReviewRequired\":true}",
+      "expected": {
+        "approvedMinor": 2000000,
+        "confirmedMinor": 1500000,
+        "differenceMinor": 500000,
+        "statuses": [
+          "success"
+        ],
+        "references": [
+          "HOLDOUT-50",
+          "APR-01-000196",
+          "TX-01-000196-01",
+          "CNF-TX-01-000196-01"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-54",
+      "stratum": "OVERPAYMENT",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response omitted available provider transaction evidence.",
+      "raw": "{\"focus\":\"OVERPAYMENT\",\"observations\":[ \"ledger\" ], \"explanations\":[\"OVERPAYMENT\"],\"missing\":[],\"verification\":[ \"CSP-01\",\"CSP-03\",\"CSP-05\" ], \"humanReviewRequired\":true}",
+      "expected": {
+        "approvedMinor": 2000000,
+        "confirmedMinor": 2750000,
+        "differenceMinor": -750000,
+        "statuses": [
+          "success"
+        ],
+        "references": [
+          "HOLDOUT-54",
+          "APR-01-000177",
+          "TX-01-000177-01",
+          "CNF-TX-01-000177-01"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-55",
+      "stratum": "POSSIBLE_DUPLICATE",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response omitted available provider transaction evidence.",
+      "raw": "{\"focus\":\"POSSIBLE_DUPLICATE\",\"observations\":[ \"ledger\" ], \"explanations\":[\"POSSIBLE_DUPLICATE\"],\"missing\": [], \"verification\": [ \"CSP-03\",\"CSP-05\",\"CSP-08\" ], \"humanReviewRequired\": true}",
+      "expected": {
+        "approvedMinor": 3000000,
+        "confirmedMinor": 3000000,
+        "differenceMinor": 0,
+        "statuses": [
+          "success",
+          "success"
+        ],
+        "references": [
+          "HOLDOUT-55",
+          "APR-01-000086",
+          "TX-01-000086-01",
+          "TX-01-000086-COPY",
+          "CNF-TX-01-000086-01"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-58",
+      "stratum": "AMBIGUOUS_MATCH",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response omitted available provider transaction evidence.",
+      "raw": "{\"focus\":\"AMBIGUOUS_MATCH\",\"observations\":[ \"ledger\" ], \"explanations\":[\"AMBIGUOUS_MATCH\"],\"missing\":[\"approval\"],\"verification\":[ \"compare_records\",\"document_review\",\"CSP-02\"], \"humanReviewRequired\":true}",
+      "expected": {
+        "approvedMinor": 0,
+        "confirmedMinor": 4000000,
+        "differenceMinor": -4000000,
+        "statuses": [
+          "success"
+        ],
+        "references": [
+          "HOLDOUT-58",
+          "TX-01-000098-01",
+          "CNF-TX-01-000098-01"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    },
+    {
+      "caseId": "HOLDOUT-59",
+      "stratum": "UNAPPROVED_TRANSACTION",
+      "system": "C",
+      "attempt": 1,
+      "code": "validation",
+      "detail": "Response omitted available provider transaction evidence.",
+      "raw": "{\"focus\":\"UNAPPROVED_TRANSACTION\",\"observations\":[ \"ledger\" ], \"explanations\":[\"UNAPPROVED_TRANSACTION\"],\"missing\":[\"approval\"],\"verification\":[ \"compare_records\",\"document_review\",\"CSP-01\",\"CSP-08\"],\"humanReviewRequired\":true}",
+      "expected": {
+        "approvedMinor": 0,
+        "confirmedMinor": 875000,
+        "differenceMinor": -875000,
+        "statuses": [
+          "success"
+        ],
+        "references": [
+          "HOLDOUT-59",
+          "TX-01-000372-X",
+          "CNF-TX-01-000372-X"
+        ]
+      },
+      "finalOutcome": "Accepted after retry"
+    }
+  ],
+  "examples": [
+    {
+      "id": "HOLDOUT-1",
+      "stratum": "MISSING_PAYMENT",
+      "baseline": "The case is flagged for review because the approval has no linked payment record. Reconciliation recorded ₦30,000.00 approved and ₦0.00 confirmed. The reconciled difference was ₦30,000.00.\nReconciliation recorded ₦30,000.00 approved and ₦0.00 confirmed. The reconciled difference was ₦30,000.00.\nThe reconciled evidence includes an approval record.\nCheck whether a provider export is missing or a reference was recorded incorrectly.\nA provider transaction record is absent from the linked evidence.\nA provider confirmation is absent from the linked evidence.\nCompare the total settled amount with the authorised payment schedule. Only deduct a fee where the approval explicitly authorises it and the deduction is supported by provider evidence.\nReview the approved monthly cycle and its effective dates before linking records across cycles. Require a verified approval reference for a cross-cycle correction.\nUse the waiting period authorised on the approval, typically seven calendar days. Once it expires, request the provider settlement extract and compare transaction status with the latest applicable confirmation.\nCompare the original approval schedule, provider records and available confirmations.\nDocument the evidence reviewed and the reason for any conclusion.\nThe available records cannot establish the cause or any confirmed loss or recovery. An investigator must verify the evidence.",
+      "local": "The case is flagged for review because the approval has no linked payment record. Reconciliation recorded ₦30,000.00 approved and ₦0.00 confirmed. The reconciled difference was ₦30,000.00.\nReconciliation recorded ₦30,000.00 approved and ₦0.00 confirmed. The reconciled difference was ₦30,000.00.\nThe reconciled evidence includes an approval record.\nCheck whether a provider export is missing or a reference was recorded incorrectly.\nA provider transaction record is absent from the linked evidence.\nA provider confirmation is absent from the linked evidence.\nCompare the original approval schedule, provider records and available confirmations.\nDocument the evidence reviewed and the reason for any conclusion.\nCompare the total settled amount with the authorised payment schedule. Only deduct a fee where the approval explicitly authorises it and the deduction is supported by provider evidence.\nReview the approved monthly cycle and its effective dates before linking records across cycles. Require a verified approval reference for a cross-cycle correction.\nUse the waiting period authorised on the approval, typically seven calendar days. Once it expires, request the provider settlement extract and compare transaction status with the latest applicable confirmation.\nThe available records cannot establish the cause or any confirmed loss or recovery. An investigator must verify the evidence."
+    },
+    {
+      "id": "HOLDOUT-2",
+      "stratum": "UNDERPAYMENT",
+      "baseline": "The case is flagged for review because the recorded settled amount is below the expected amount. Reconciliation recorded ₦35,000.00 approved and ₦30,000.00 confirmed. The reconciled difference was ₦5,000.00.\nReconciliation recorded ₦35,000.00 approved and ₦30,000.00 confirmed. The reconciled difference was ₦5,000.00.\nThe reconciled evidence includes an approval record.\nThe linked provider transaction records ₦30,000.00, 2026-01-08, success.\nThe case has a linked provider confirmation dated 2026-01-09 with status confirmed.\nCheck for a missing instalment or an explicitly authorised deduction.\nCompare the total settled amount with the authorised payment schedule. Only deduct a fee where the approval explicitly authorises it and the deduction is supported by provider evidence.\nLink multiple transfers as instalments where the schedule authorises them and the net settled total is supported by unique provider references.\nCompare the original approval schedule, provider records and available confirmations.\nDocument the evidence reviewed and the reason for any conclusion.\nThe available records cannot establish the cause or any confirmed loss or recovery. An investigator must verify the evidence.",
+      "local": "The case is flagged for review because the recorded settled amount is below the expected amount. Reconciliation recorded ₦35,000.00 approved and ₦30,000.00 confirmed. The reconciled difference was ₦5,000.00.\nReconciliation recorded ₦35,000.00 approved and ₦30,000.00 confirmed. The reconciled difference was ₦5,000.00.\nThe linked provider transaction records ₦30,000.00, 2026-01-08, success.\nCheck for a missing instalment or an explicitly authorised deduction.\nCompare the original approval schedule, provider records and available confirmations.\nDocument the evidence reviewed and the reason for any conclusion.\nCompare the total settled amount with the authorised payment schedule. Only deduct a fee where the approval explicitly authorises it and the deduction is supported by provider evidence.\nLink multiple transfers as instalments where the schedule authorises them and the net settled total is supported by unique provider references.\nThe available records cannot establish the cause or any confirmed loss or recovery. An investigator must verify the evidence."
+    },
+    {
+      "id": "HOLDOUT-3",
+      "stratum": "PENDING_PAYMENT",
+      "baseline": "The case is flagged for review because the records show a payment is pending. Reconciliation recorded ₦50,000.00 approved and ₦0.00 confirmed. The reconciled difference was ₦50,000.00.\nReconciliation recorded ₦50,000.00 approved and ₦0.00 confirmed. The reconciled difference was ₦50,000.00.\nThe reconciled evidence includes an approval record.\nThe linked provider transaction records ₦50,000.00, 2026-01-06, pending.\nCheck whether the provider has issued a later settlement update.\nCheck whether a provider batch or confirmation arrived late.\nA provider confirmation is absent from the linked evidence.\nUse the waiting period authorised on the approval, typically seven calendar days. Once it expires, request the provider settlement extract and compare transaction status with the latest applicable confirmation.\nObtain the provider result for failed or reversed transactions. Check whether a replacement attempt settled and verify that the original transfer did not remain settled.\nCompare the original approval schedule, provider records and available confirmations.\nDocument the evidence reviewed and the reason for any conclusion.\nThe available records cannot establish the cause or any confirmed loss or recovery. An investigator must verify the evidence.",
+      "local": "The case is flagged for review because the records show a payment is pending. Reconciliation recorded ₦50,000.00 approved and ₦0.00 confirmed. The reconciled difference was ₦50,000.00.\nReconciliation recorded ₦50,000.00 approved and ₦0.00 confirmed. The reconciled difference was ₦50,000.00.\nThe linked provider transaction records ₦50,000.00, 2026-01-06, pending.\nCheck whether the provider has issued a later settlement update.\nCheck whether a provider batch or confirmation arrived late.\nA provider confirmation is absent from the linked evidence.\nCompare the original approval schedule, provider records and available confirmations.\nDocument the evidence reviewed and the reason for any conclusion.\nUse the waiting period authorised on the approval, typically seven calendar days. Once it expires, request the provider settlement extract and compare transaction status with the latest applicable confirmation.\nObtain the provider result for failed or reversed transactions. Check whether a replacement attempt settled and verify that the original transfer did not remain settled.\nThe available records cannot establish the cause or any confirmed loss or recovery. An investigator must verify the evidence."
+    },
+    {
+      "id": "HOLDOUT-4",
+      "stratum": "COMPLAINT_CONFLICT",
+      "baseline": "The case is flagged for review because a complaint conflicts with the recorded status. Reconciliation recorded ₦50,000.00 approved and ₦50,000.00 confirmed. The reconciled difference was ₦0.00.\nReconciliation recorded ₦50,000.00 approved and ₦50,000.00 confirmed. The reconciled difference was ₦0.00.\nThe reconciled evidence includes an approval record.\nThe linked provider transaction records ₦50,000.00, 2026-01-06, success.\nThe case has a linked provider confirmation dated 2026-01-07 with status confirmed.\nThe case has a complaint recorded on 2026-01-17.\nCheck whether the provider confirmation reflects the reported transfer.\nObtain independent confirmation through approved programme channels. A complaint records a reported issue and requires verification alongside provider evidence.\nCompare the original approval schedule, provider records and available confirmations.\nDocument the evidence reviewed and the reason for any conclusion.\nThe available records cannot establish the cause or any confirmed loss or recovery. An investigator must verify the evidence.",
+      "local": "The case is flagged for review because a complaint conflicts with the recorded status. Reconciliation recorded ₦50,000.00 approved and ₦50,000.00 confirmed. The reconciled difference was ₦0.00.\nReconciliation recorded ₦50,000.00 approved and ₦50,000.00 confirmed. The reconciled difference was ₦0.00.\nThe linked provider transaction records ₦50,000.00, 2026-01-06, success.\nThe case has a linked provider confirmation dated 2026-01-07 with status confirmed.\nThe case has a complaint recorded on 2026-01-17.\nCheck whether the provider confirmation reflects the reported transfer.\nCompare the original approval schedule, provider records and available confirmations.\nDocument the evidence reviewed and the reason for any conclusion.\nObtain independent confirmation through approved programme channels. A complaint records a reported issue and requires verification alongside provider evidence.\nThe available records cannot establish the cause or any confirmed loss or recovery. An investigator must verify the evidence."
+    },
+    {
+      "id": "HOLDOUT-5",
+      "stratum": "AUTHORISED_INSTALMENTS",
+      "baseline": "The case is flagged for review because the net expected payment reconciles to the confirmed amount. Reconciliation recorded ₦25,000.00 approved and ₦25,000.00 confirmed. The reconciled difference was ₦0.00.\nReconciliation recorded ₦25,000.00 approved and ₦25,000.00 confirmed. The reconciled difference was ₦0.00.\nThe reconciled evidence includes an approval record.\nThe linked provider transaction records ₦12,500.00, 2026-01-07, success.\nThe linked provider transaction records ₦12,500.00, 2026-01-08, success.\nThe case has a linked provider confirmation dated 2026-01-08 with status confirmed.\nThe case has a linked provider confirmation dated 2026-01-08 with status confirmed.\nReview the records if this match is disputed.\nCompare the original approval schedule, provider records and available confirmations.\nDocument the evidence reviewed and the reason for any conclusion.\nThe available records cannot establish the cause or any confirmed loss or recovery. An investigator must verify the evidence.",
+      "local": "The case is flagged for review because the net expected payment reconciles to the confirmed amount. Reconciliation recorded ₦25,000.00 approved and ₦25,000.00 confirmed. The reconciled difference was ₦0.00.\nReconciliation recorded ₦25,000.00 approved and ₦25,000.00 confirmed. The reconciled difference was ₦0.00.\nThe linked provider transaction records ₦12,500.00, 2026-01-07, success.\nThe linked provider transaction records ₦12,500.00, 2026-01-08, success.\nThe case has a linked provider confirmation dated 2026-01-08 with status confirmed.\nThe case has a linked provider confirmation dated 2026-01-08 with status confirmed.\nReview the records if this match is disputed.\nCompare the original approval schedule, provider records and available confirmations.\nDocument the evidence reviewed and the reason for any conclusion.\nThe available records cannot establish the cause or any confirmed loss or recovery. An investigator must verify the evidence."
+    },
+    {
+      "id": "HOLDOUT-6",
+      "stratum": "OVERPAYMENT",
+      "baseline": "The case is flagged for review because the recorded settled amount is above the expected amount. Reconciliation recorded ₦35,000.00 approved and ₦42,500.00 confirmed. The reconciled difference was −₦7,500.00.\nReconciliation recorded ₦35,000.00 approved and ₦42,500.00 confirmed. The reconciled difference was −₦7,500.00.\nThe reconciled evidence includes an approval record.\nThe linked provider transaction records ₦42,500.00, 2026-01-08, success.\nThe case has a linked provider confirmation dated 2026-01-09 with status confirmed.\nCheck for an additional settled transfer or an approval amendment.\nCompare the total settled amount with the authorised payment schedule. Only deduct a fee where the approval explicitly authorises it and the deduction is supported by provider evidence.\nLink multiple transfers as instalments where the schedule authorises them and the net settled total is supported by unique provider references.\nCompare export rows and settlement identifiers. Distinguish repeated export records from separate transfers using independent proof of settlement.\nCompare the original approval schedule, provider records and available confirmations.\nDocument the evidence reviewed and the reason for any conclusion.\nThe available records cannot establish the cause or any confirmed loss or recovery. An investigator must verify the evidence.",
+      "local": "The case is flagged for review because the recorded settled amount is above the expected amount. Reconciliation recorded ₦35,000.00 approved and ₦42,500.00 confirmed. The reconciled difference was −₦7,500.00.\nReconciliation recorded ₦35,000.00 approved and ₦42,500.00 confirmed. The reconciled difference was −₦7,500.00.\nThe linked provider transaction records ₦42,500.00, 2026-01-08, success.\nCheck for an additional settled transfer or an approval amendment.\nCompare the total settled amount with the authorised payment schedule. Only deduct a fee where the approval explicitly authorises it and the deduction is supported by provider evidence.\nLink multiple transfers as instalments where the schedule authorises them and the net settled total is supported by unique provider references.\nCompare export rows and settlement identifiers. Distinguish repeated export records from separate transfers using independent proof of settlement.\nThe available records cannot establish the cause or any confirmed loss or recovery. An investigator must verify the evidence."
+    }
+  ]
+}

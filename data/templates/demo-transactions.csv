@@ -1,0 +1,2 @@
+transaction_id,approval_reference,beneficiary_id,provider,transaction_amount,transaction_date,transaction_status,settlement_date,payment_reference,currency,payment_cycle
+TRAIN-TRANSACTION-001,TRAIN-APPROVAL-001,TRAIN-REVIEW-001,SahelPay,20000.25,2026-06-07,successful,2026-06-08,TRAIN-TRANSFER-001,NGN,2026-06
