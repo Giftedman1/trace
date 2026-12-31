@@ -1,0 +1,23 @@
+name: Trace verification
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            frontend/package-lock.json
+      - run: npm ci
+      - run: npm ci --prefix frontend
+      - run: npm test
+      - run: npm run build
+      - run: npm exec -- playwright-core install --with-deps chromium
+      - run: npm run test:browser
+      - run: npm run review:aggregate
