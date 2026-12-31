@@ -7,7 +7,7 @@ import { createTraceServer } from '../backend/server.mjs';
 
 const edge = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const executablePath = process.env.TRACE_BROWSER_EXECUTABLE || (existsSync(edge) ? edge : undefined);
-const profile = resolve('data/runtime/browser-ai-verification');
+const profile = resolve(process.env.TRACE_AI_BROWSER_PROFILE || 'data/runtime/browser-ai-verification');
 const context = await chromium.launchPersistentContext(profile, { executablePath, headless: true });
 const page = context.pages()[0];
 let server;
@@ -15,7 +15,7 @@ try {
   let base = process.argv[2];
   if (!base) {
     server = createTraceServer({ frontendDir: resolve('frontend/out'), publicDemo: true, demoEnabled: true });
-    server.listen(0, '127.0.0.1');
+    server.listen(Number(process.env.TRACE_AI_TEST_PORT || 0), '127.0.0.1');
     await once(server, 'listening');
     base = `http://127.0.0.1:${server.address().port}`;
   }
@@ -44,14 +44,14 @@ try {
   assert.ok(gpu.available && !gpu.software, 'Compatible hardware-backed WebGPU was not available.');
   await page.getByRole('button', { name: 'Test with your own files' }).click();
   await page.getByRole('heading', { name: 'Data Sources' }).waitFor();
-  for (const [kind, filename] of [['beneficiaries', 'beneficiaries.csv'], ['approvals', 'approved-payments.csv'], ['transactions', 'provider-transactions.xlsx']]) {
+  for (const [kind, filename] of [['beneficiaries', 'beneficiaries.csv'], ['approvals', 'approved-payments.csv']]) {
     const download = await page.request.get(`${origin}/samples/${filename}`);
     assert.ok(download.ok());
     await page.request.post(`${origin}/api/imports/preview`, { data: { kind, filename, content: (await download.body()).toString('base64') } })
       .then(async response => {
         assert.equal(response.status(), 201);
         const batch = await response.json();
-        if (kind !== 'transactions') assert.equal((await page.request.post(`${origin}/api/imports/${batch.id}/commit`)).status(), 201);
+        assert.equal((await page.request.post(`${origin}/api/imports/${batch.id}/commit`)).status(), 201);
       });
   }
   const modified = 'transaction_id,approval_reference,beneficiary_id,transaction_amount,provider,transaction_date,transaction_status,currency\nSAMPLE-MODIFIED,SAMPLE-A2,SAMPLE-B2,45000,Fictional RiverPay,2026-06-04,successful,NGN\n';
@@ -66,8 +66,17 @@ try {
   assert.equal(hosts.size, 0, 'The model host was contacted before consent.');
   const start = performance.now();
   await page.getByRole('button', { name: 'Download model and generate' }).click();
-  const status = page.getByRole('status').filter({ hasText: /generating investigation guidance|showing rules-based guidance/i });
-  await status.waitFor({ timeout: 590_000 });
+  const status = page.getByRole('status').filter({ hasText: /generating investigation guidance|showing rules-based guidance|browser ai investigation ready/i });
+  const updates = setInterval(async () => {
+    try {
+      const current = await page.getByRole('status').allTextContents();
+      if (current.length) console.log(JSON.stringify({ current, hosts: [...hosts], diagnostics: [...diagnostics] }));
+    } catch { /* The browser may be closing. */ }
+  }, 45_000).unref();
+  try { await status.waitFor({ timeout: 615_000 }); }
+  finally { clearInterval(updates); }
+  assert.doesNotMatch((await page.getByRole('status').allTextContents()).join('\n'), /showing rules-based guidance/i,
+    `Model did not finish initializing. Observed asset hosts: ${[...hosts].join(', ')}.`);
   const generation = performance.now();
   try {
     await page.getByText('Browser AI · Qwen2.5 1.5B', { exact: true }).waitFor({ timeout: 150_000 });

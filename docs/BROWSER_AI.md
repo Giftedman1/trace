@@ -15,4 +15,6 @@ TRACE sends bounded case facts and allowed options to the browser worker. Names,
 
 If the device cannot load the model or its selection fails validation, use **Generate rules summary**. TRACE tries a bounded second selection after a validation failure and switches to rules when it cannot return a validated result. Browser results are temporary. Record verified findings in a case note if you want them visible later in the same workspace.
 
+A slow connection may need another attempt to finish the first download. Retry in the same browser profile to reuse cached model files. If Render restarts while the model is loading, start a new workspace and reimport your test files before retrying. The browser cache and the temporary workspace have independent lifetimes.
+
 **AI Evaluation** shows saved examples from the earlier Ollama study. Browser WebLLM, recorded outputs, deterministic rules and [live Ollama](LOCAL_AI_SETUP.md) are labelled separately. The frozen Ollama results describe the original CPU-hosted Q4_K_M configuration and do not measure this browser implementation.

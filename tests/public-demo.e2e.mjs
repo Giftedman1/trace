@@ -34,7 +34,8 @@ try {
   const base = target?.origin ?? await start();
   const desktop = await browser.newPage({ acceptDownloads: true });
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-  for (const page of [desktop, mobile]) page.setDefaultTimeout(20_000);
+  await mobile.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
+  for (const page of [desktop, mobile]) page.setDefaultTimeout(target ? 45_000 : 20_000);
   assert.equal((await read(desktop, `${base}/health`)).status, 'ok');
   for (const page of [desktop, mobile]) {
     await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 90_000 });
@@ -61,6 +62,7 @@ try {
   assert.equal((await desktop.request.post(`${base}/api/auth/login`, { data: {} })).status(), 403);
   assert.equal((await desktop.request.post(`${base}/api/imports/preview`, { data: {} })).status(), 403);
   assert.equal((await read(desktop, `${base}/api/ai/status`)).status, 'disabled');
+  console.log('Sample workspace loaded in two isolated browser sessions.');
 
   await link(desktop, 'Reconciliation').click();
   await button(desktop, 'Run reconciliation').click();
@@ -96,6 +98,10 @@ try {
   assert.ok(current.notes.some(item => item.body === note));
   assert.equal(isolated.status, 'Open');
   assert.ok(!isolated.notes.some(item => item.body === note));
+  await mobile.goto(`${base}/#/investigations/${encodeURIComponent(id)}`);
+  await mobile.getByText(/lacks WebGPU with shader-f16/).waitFor();
+  await button(mobile, 'Generate rules summary').click();
+  await mobile.getByText('Rule-based evidence summary', { exact: true }).waitFor();
 
   await link(desktop, 'Audit Log').click();
   await desktop.getByText('case.note', { exact: true }).first().waitFor();
@@ -114,6 +120,7 @@ try {
   const reset = await read(desktop, caseApi);
   assert.equal(reset.status, 'Open');
   assert.ok(!reset.notes.some(item => item.body === note));
+  console.log('Sample investigation, audit, export and reset passed.');
 
   await desktop.getByLabel('User profile').click();
   await button(desktop, 'End demo and discard changes').click();
@@ -164,6 +171,7 @@ try {
   await upload('transactions', fromWorkbook(updated), true);
   await reconcile();
   assert.equal((await read(desktop, fatima)).difference, 500000);
+  console.log('Uploaded a modified XLSX and verified the underpayment changed from ₦15,000 to ₦5,000.');
   await desktop.goto(`${base}/#/investigations/TRC-A-SAMPLE-A2`);
   await heading(desktop, 'Calculation breakdown').waitFor();
   await button(desktop, 'Generate rules summary').click();

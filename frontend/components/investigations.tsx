@@ -276,7 +276,7 @@ function Assessment({ item, openReference, publicDemo }: { item: CaseDetail; ope
         <div className="import-toolbar"><button className="btn primary" onClick={generateInBrowser}>Download model and generate</button><button className="btn" onClick={() => setConsent(false)}>Cancel model download</button></div></div>}
       {modelStatus && <div role="status"><p>{modelStatus.text}</p>{busy && modelStatus.progress !== undefined && <progress aria-label="Model loading progress" max={1} value={Math.min(1, Math.max(0, modelStatus.progress))}/>}</div>}
     </div>}
-    {error && <ErrorBanner message={error}/>} {busy && <Loading text="Generating an evidence summary…"/>}
+    {error && <ErrorBanner message={error}/>} {busy && !modelStatus && <Loading text="Generating an evidence summary…"/>}
     {analysis && <div className="assessment">
       <div className="tag-row">
         <Pill tone={analysis.model ? 'green' : 'blue'}>{analysis.mode === 'Local model analysis'

@@ -101,6 +101,22 @@ test('public file sandbox imports mapped CSV and XLSX, replaces sources and isol
   assert.equal((await visitor('/api/meta')).result.sandbox, false);
 });
 
+test('expired file sandbox cookies cannot retrieve or commit uploads', async t => {
+  const service = await serve(t, { publicDemo: true });
+  const visitor = service();
+  const time = Date.now();
+  const clock = t.mock.method(Date, 'now', () => time);
+  const entered = await post(visitor, '/api/auth/demo', { mode: 'sandbox' });
+  const staged = await preview(visitor, 'beneficiaries', 'demo.csv', 'beneficiary_id,state\nEXPIRE-1,Kwara\n');
+  assert.equal(staged.code, 201);
+  clock.mock.mockImplementation(() => time + 3_600_001);
+  assert.equal((await post(visitor, `/api/imports/${staged.result.id}/commit`)).code, 401);
+  assert.equal((await visitor('/api/beneficiaries')).code, 401);
+  assert.equal((await post(visitor, '/api/auth/demo', { mode: 'sandbox' })).code, 200);
+  assert.equal((await visitor('/api/beneficiaries')).result.total, 0);
+  assert.equal((await service(entered.cookie)('/api/imports')).code, 401);
+});
+
 test('demo opens with calculated metrics, uses private browser sessions, and blocks cross-site mutations', async t => {
   const open = await serve(t);
   const browser = open(), neighbour = open();

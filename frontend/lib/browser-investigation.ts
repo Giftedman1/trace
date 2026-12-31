@@ -34,8 +34,9 @@ export function createBrowserInvestigation() {
       for (let attempt = 0; attempt < 2; attempt++) {
         signal.throwIfAborted();
         progress(attempt ? 'Retrying evidence selection' : 'Generating investigation guidance');
+        const reminder = attempt ? ' The prior selection was invalid. Check the ledger and transaction requirement, every missing key, the allowed policy keys, and the required human review flag before submitting JSON.' : '';
         const completion = await active.chat.completions.create({
-          messages: [{ role: 'system', content: prompt }, { role: 'user', content: JSON.stringify(data) }],
+          messages: [{ role: 'system', content: prompt + reminder }, { role: 'user', content: JSON.stringify(data) }],
           max_tokens: 320, temperature: 0, stream: false,
           response_format: { type: 'json_object', schema: JSON.stringify(schema) },
         });
