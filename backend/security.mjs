@@ -48,10 +48,10 @@ export function readSession(db, request) {
   return row ? { ...row, demo: Boolean(row.synthetic), tokenHash } : null;
 }
 
-export function setSession(db, response, user, secureCookie) {
+export function setSession(db, response, user, secureCookie, lifetimeMs = durationMs) {
   const token = randomBytes(32).toString('hex');
-  db.prepare('INSERT INTO sessions VALUES (?, ?, ?, ?, ?)').run(digest(token), user.workspace, user.username, user.role, Date.now() + durationMs);
-  response.setHeader('Set-Cookie', `${sessionCookie}=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${durationMs / 1000}${secureCookie ? '; Secure' : ''}`);
+  db.prepare('INSERT INTO sessions VALUES (?, ?, ?, ?, ?)').run(digest(token), user.workspace, user.username, user.role, Date.now() + lifetimeMs);
+  response.setHeader('Set-Cookie', `${sessionCookie}=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${lifetimeMs / 1000}${secureCookie ? '; Secure' : ''}`);
   return user;
 }
 

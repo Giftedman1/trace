@@ -138,7 +138,7 @@ export function InvestigationDetail({ id, meta }: { id: string; meta: Meta }) {
               return <tr key={name}><td>{pretty(name)}</td><td className="numeric">{percent(factor.normalized * 100)}</td><td className="numeric">{percent(factor.weight * 100)}</td><td className="numeric">{factor.points}</td></tr>;
             })}</tbody></table></div>}</div>}
           </Section>
-          <Assessment item={item} openReference={openReference}/>
+          <Assessment item={item} openReference={openReference} publicDemo={meta.publicDemo}/>
         </div>
         <div className="stack">
           <Section title="Case actions" description={`Assigned to ${item.assignee || 'no investigator'}`}><CaseActions item={item} meta={meta} onSaved={setSaved}/></Section>
@@ -198,7 +198,7 @@ function CaseActions({ item, meta, onSaved }: { item: CaseDetail; meta: Meta; on
   </form>;
 }
 
-function Assessment({ item, openReference }: { item: CaseDetail; openReference: (reference: string) => void }) {
+function Assessment({ item, openReference, publicDemo }: { item: CaseDetail; openReference: (reference: string) => void; publicDemo?: boolean }) {
   const previous = item.analyses.at(-1);
   const [newAnalysis, setAnalysis] = useState<Analysis>();
   const analysis = newAnalysis ?? (previous && 'analysis' in previous ? previous.analysis : previous);
@@ -209,7 +209,7 @@ function Assessment({ item, openReference }: { item: CaseDetail; openReference: 
   const [feedbackNote, setFeedbackNote] = useState('');
   const controller = useRef<AbortController | null>(null);
   useEffect(() => () => controller.current?.abort(), []);
-  const provider = useApi<AIProviderStatus>('ai/status');
+  const provider = useApi<AIProviderStatus>(publicDemo ? null : 'ai/status');
   const url = `cases/${encodeURIComponent(item.id)}`;
   const generate = async () => {
     const request = new AbortController();
@@ -226,10 +226,13 @@ function Assessment({ item, openReference }: { item: CaseDetail; openReference: 
       setFeedback(true); setFeedbackNote('');
     } catch (reason) { setError(messageOf(reason)); }
   };
-  return <Section title="AI Investigation Assistant" description={provider.data
+  const actionLabel = publicDemo ? (analysis ? 'Refresh rules summary' : 'Generate rules summary')
+    : (analysis ? 'Regenerate summary' : 'Generate summary');
+  return <Section title="AI Investigation Assistant" description={publicDemo ? 'Rule-based guidance for this case. Live inference runs in the local installation.' : provider.data
     ? `${provider.data.model} · ${pretty(provider.data.status)}` : 'Checking analysis provider'} action={busy
     ? <button className="btn" onClick={() => controller.current?.abort()}>Cancel generation</button>
-    : <button className={`btn ${analysis ? '' : 'primary'}`} onClick={generate}>{analysis ? <RefreshCw size={15}/> : <Sparkles size={16}/>} {analysis ? 'Regenerate summary' : 'Generate summary'}</button>}>
+    : <button className={`btn ${analysis ? '' : 'primary'}`} onClick={generate}>{analysis ? <RefreshCw size={15}/> : <Sparkles size={16}/>} {actionLabel}</button>}>
+    {publicDemo && <Information><a href="#/evaluation">See recorded local Qwen examples under AI Evaluation</a>.</Information>}
     {error && <ErrorBanner message={error}/>} {busy && <Loading text="Generating an evidence summary…"/>}
     {analysis && <div className="assessment">
       <div className="tag-row">

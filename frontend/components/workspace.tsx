@@ -46,7 +46,7 @@ export function TraceWorkspace() {
   let id: string | undefined = rawId;
   try { id = rawId ? decodeURIComponent(rawId) : rawId; } catch { id = undefined; }
   const visibleNav = navigation.filter(item => !item.hiddenFor?.includes(meta.data?.user.role ?? '') &&
-    !(meta.data?.publicDemo && item.key === 'data-sources'));
+    !(meta.data?.publicDemo && ['data-sources', 'settings'].includes(item.key)));
   const active = visibleNav.find(item => item.key === page);
   const urlQuery = new URLSearchParams(query);
 
@@ -89,7 +89,9 @@ export function TraceWorkspace() {
       <main className="content" id="main-content" tabIndex={-1}>
         {accountError && <ErrorBanner message={accountError}/>}
         {screen}
-        <footer className="page-footer"><span>Trace · Every payment accounted for.</span><a href="/api/docs" target="_blank" rel="noreferrer">API reference</a></footer>
+        <footer className="page-footer"><span>Trace · Every payment accounted for.</span>{data.publicDemo
+          ? <a href={demoVideo}>Watch live local Qwen in the product video</a>
+          : <a href="/api/docs" target="_blank" rel="noreferrer">API reference</a>}</footer>
       </main>
     </div>
   </div>;
@@ -126,11 +128,15 @@ function Topbar({ meta, filters, setFilters, page, openNav, navOpen, onSignOut }
         {alerts.data && <><p>{alerts.data.metrics.open.toLocaleString()} open cases in the current view</p><ul className="notification-list">{alerts.data.cases.slice(0, 4).map(item => <li key={item.id}><a href={`#/investigations/${encodeURIComponent(item.id)}`} onClick={() => { if (notifications.current) notifications.current.open = false; }}><span><strong>{pretty(item.category)}</strong><small>{item.id}</small></span><Status value={item.priority}/></a></li>)}</ul></>}
       </div></details>
       <details className="top-popover profile"><summary aria-label="User profile"><span className="avatar">{meta.user.username.slice(0, 2).toUpperCase()}</span><ChevronDown size={13}/></summary><div className="popover">
-        <h2>{meta.user.username}</h2><p>{pretty(meta.user.role)}</p><a href="#/settings" onClick={event => event.currentTarget.closest('details')?.removeAttribute('open')}><Settings2 size={16}/> Workspace settings</a><button onClick={onSignOut}><LogOut size={16}/> Sign out</button>
+        <h2>{meta.user.username}</h2><p>{meta.publicDemo ? 'Temporary synthetic workspace' : pretty(meta.user.role)}</p>
+        {!meta.publicDemo && <a href="#/settings" onClick={event => event.currentTarget.closest('details')?.removeAttribute('open')}><Settings2 size={16}/> Workspace settings</a>}
+        <button onClick={onSignOut}><LogOut size={16}/> {meta.publicDemo ? 'End demo and discard changes' : 'Sign out'}</button>
       </div></details>
     </div>
   </header>;
 }
+
+const demoVideo = 'https://github.com/Giftedman1/trace/releases/download/v1.0.2/trace-demo.mp4';
 
 function Landing({ onEntered, demoEnabled, publicDemo }: { onEntered: () => void; demoEnabled: boolean; publicDemo: boolean }) {
   const [busy, setBusy] = useState('');
@@ -141,12 +147,13 @@ function Landing({ onEntered, demoEnabled, publicDemo }: { onEntered: () => void
     catch (reason) { setError(messageOf(reason)); } finally { setBusy(''); }
   }
   return <main className="landing">
-    <div className="landing-intro"><Logo/><div><p className="landing-eyebrow">Disbursement reconciliation</p><h1>Every payment accounted for.</h1><p>Compare payment records, review discrepancies and keep an audit trail of each investigation.</p></div><span className="landing-privacy"><ShieldCheck size={18}/> {demoEnabled ? 'Local, isolated demonstration available' : 'Trace workspace sign-in'}</span></div>
+    <div className="landing-intro"><Logo/><div><p className="landing-eyebrow">Disbursement reconciliation</p><h1>Every payment accounted for.</h1><p>Compare payment records, review discrepancies and keep an audit trail of each investigation.</p></div><span className="landing-privacy"><ShieldCheck size={18}/> {demoEnabled ? 'Isolated demonstration available' : 'Trace workspace sign-in'}</span></div>
     <div className="landing-access"><div className="landing-card">
-      <h2>Access your workspace</h2><p>{publicDemo ? 'Explore the synthetic demonstration.' :
+      <h2>{publicDemo ? 'Try TRACE' : 'Access your workspace'}</h2><p>{publicDemo ? 'Explore 420 synthetic beneficiaries across six payment cycles. Changes are temporary. Use fictional details in any notes.' :
         demoEnabled ? 'Sign in with a configured account or explore the synthetic demonstration.' : 'Sign in with your configured account.'}</p>
       {demoEnabled && <><button className="btn primary demo-entry" disabled={Boolean(busy)} onClick={() => enter('demo', {})}><ListChecks size={18}/> {busy === 'demo' ? 'Opening demo…' : 'Enter demo'}</button>
       {!publicDemo && <div className="landing-divider"><span/> or sign in <span/></div>}</>}
+      {publicDemo && <p><a className="record-link" href={demoVideo}>Watch the product video with live local Qwen</a></p>}
       {!publicDemo && <form className="action-form" onSubmit={event => { event.preventDefault(); const form = new FormData(event.currentTarget); void enter('login', { username: form.get('username'), password: form.get('password') }); }}>
         <label className="field"><span>Username</span><input name="username" type="text" autoComplete="username" required/></label>
         <label className="field"><span>Password</span><input name="password" type="password" autoComplete="current-password" required/></label>

@@ -136,15 +136,36 @@ test('a browser session, a case note and its audit event survive a database reop
   }
 });
 
-test('public demonstration mode disables uploaded data and generation providers', async t => {
-  const open = await serve(t, { publicDemo: true, demoEnabled: true });
-  const browser = open();
-  assert.equal((await post(browser, '/api/auth/demo')).code, 200);
+test('public demonstration isolates and discards its workspaces while restricting private access and inference', async t => {
+  const origin = 'https://trace.example';
+  const open = await serve(t, { publicDemo: true, demoEnabled: true, secureCookie: true, trustedOrigin: origin });
+  const browser = open(), second = open();
+  assert.equal((await browser('/api/meta')).code, 401);
+  assert.equal((await login(browser, 'owner')).code, 403);
+  assert.equal((await browser('/api/auth/demo', { method: 'POST', headers: { origin: 'https://other.example' } })).code, 403);
+  const entry = await browser('/api/auth/demo', { method: 'POST', headers: { origin } });
+  assert.equal(entry.code, 200);
+  assert.equal((await post(second, '/api/auth/demo')).code, 200);
   assert.equal((await browser('/api/meta')).result.publicDemo, true);
   assert.equal((await preview(browser, 'beneficiaries', 'private.csv', 'beneficiary_id,state\nPRIVATE,Lagos\n')).code, 403);
+  assert.equal((await post(browser, '/api/imports/example/commit')).code, 403);
   const status = (await browser('/api/ai/status')).result;
   assert.equal(status.status, 'disabled');
   assert.equal(status.cloudAllowed, false);
+  const id = (await browser('/api/cases')).result.items[0].id;
+  const path = `/api/cases/${encodeURIComponent(id)}`;
+  const note = 'Synthetic observation specific to the first browser.';
+  assert.equal((await post(browser, `${path}/actions`, { action: 'note', body: note })).code, 200);
+  const analysis = (await post(browser, `${path}/analysis`)).result.analysis;
+  assert.equal(analysis.mode, 'Rule-based evidence summary');
+  assert.equal(analysis.modelValidated, false);
+  assert.ok((await browser(path)).result.notes.some(item => item.body === note));
+  assert.ok(!(await second(path)).result.notes.some(item => item.body === note));
+  assert.equal((await post(browser, '/api/auth/logout')).code, 200);
+  assert.equal((await open(entry.cookie)(path)).code, 401);
+  assert.equal((await second(path)).code, 200);
+  assert.equal((await post(browser, '/api/auth/demo')).code, 200);
+  assert.ok(!(await browser(path)).result.notes.some(item => item.body === note));
 });
 
 test('CSV and XLSX imports preserve amounts, reject malformed and duplicate rows, and reconcile end-to-end', async t => {

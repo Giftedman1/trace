@@ -95,6 +95,14 @@ export function createWorkspace(db, user, size) {
   });
 }
 
+export function removeDemoWorkspace(db, workspace) {
+  // Older databases do not cascade from investigation_cases to case_events.
+  atomic(db, () => {
+    db.prepare('DELETE FROM case_events WHERE workspace = ? AND EXISTS (SELECT 1 FROM workspaces WHERE id = ? AND synthetic = 1)').run(workspace, workspace);
+    db.prepare('DELETE FROM workspaces WHERE id = ? AND synthetic = 1').run(workspace);
+  });
+}
+
 function rawRecords(db, user, kind, ids) {
   const fetch = db.prepare('SELECT payload FROM source_records WHERE workspace = ? AND kind = ? AND source_id = ?');
   return ids.filter(Boolean).flatMap(id => {

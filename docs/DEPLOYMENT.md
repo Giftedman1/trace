@@ -30,18 +30,26 @@ docker compose up --build
 
 Compose maps port 8000 to loopback and stores SQLite in a named volume. Demo access is enabled for the local Compose service. Docker and Compose configuration are provided for environments with those tools installed.
 
-## Render compatibility
+## Public demo on Render
 
-Create a Docker Web Service from this repository only after deployment has been authorised. The root Dockerfile builds the static Next application and serves it from the API on the port supplied by Render. Use `/health` as the health path. Render requires the web process to bind to `0.0.0.0`. [Render Web Services](https://render.com/docs/web-services), [Docker on Render](https://render.com/docs/docker).
+The [Render Blueprint](../render.yaml) defines one Free Docker Web Service. The root Dockerfile builds the static Next application and runs the same-origin Node API as an unprivileged user. The server binds to `0.0.0.0` on the supplied `PORT` and serves `/health`. SQLite uses a writable path in the container. Render terminates HTTPS, and TRACE uses the service's `RENDER_EXTERNAL_URL` to check request origins. Set `TRACE_ORIGIN` explicitly when deploying behind a different public origin. [Render Web Services](https://render.com/docs/web-services), [Docker on Render](https://render.com/docs/docker), [Render environment variables](https://render.com/docs/environment-variables).
 
-Use an attached persistent disk on an eligible paid plan, mount it at a location writable by the container user and set `TRACE_DB` to the database path under that mount. Start with a fresh synthetic-only environment when evaluating ephemeral hosting. Changes on the default ephemeral filesystem can disappear after restarts or redeploys. [Render persistent disks](https://render.com/docs/disks).
+1. In the Render dashboard, create a Blueprint from the `main` branch of `Giftedman1/trace`. Connect the GitHub repository so passing CI can trigger subsequent deployments.
+2. Review the plan for one Free service with no paid resources. Use a workspace without a payment method so exhausted quotas pause service or builds instead of incurring overage charges.
+3. After the first deploy, test the issued HTTPS endpoint from a clean browser session. Run the visitor smoke test from the repository root.
 
-Set `TRACE_SECURE_COOKIE=true` and set `TRACE_ORIGIN` to the site's external HTTPS origin. Demo access in the image defaults to disabled. Enable it intentionally for a standalone synthetic deployment, or provide hashed accounts through the platform's secret configuration. Deploy a single application instance against a local SQLite volume. A separate managed PostgreSQL deployment needs the persistence adapter and migrations described in the roadmap.
+   ```sh
+   node tests/public-demo.e2e.mjs https://YOUR-SERVICE.onrender.com
+   ```
 
-## Local inference and public demonstration
+The service is configured with `TRACE_DEMO=true`, `TRACE_PUBLIC_DEMO=true`, `TRACE_DEMO_SIZE=420`, `TRACE_SECURE_COOKIE=true`, `AI_ENABLED=false` and `AI_ALLOW_CLOUD=false`. The image starts with demo access disabled before the Blueprint applies its settings. Render Free provides 512 MB of RAM and shares 750 instance hours per workspace each month. The instance sleeps after 15 minutes idle and normally needs about a minute to wake. SQLite files are discarded when Render restarts, redeploys or suspends the instance. The next visitor's workspace is generated from the seed. [Render Free limits](https://render.com/docs/free), [Render billing FAQ](https://render.com/docs/faq#all-of-my-services-run-on-free-instances-can-i-still-be-billed).
 
-Local inference uses a separate loopback server on the same Windows host, as shown in [local setup](LOCAL_AI_SETUP.md). A remote deployment's loopback belongs to the remote instance. For a synthetic public demonstration use a fresh database and set `TRACE_DEMO=true`, `TRACE_PUBLIC_DEMO=true` and `AI_ENABLED=false`. Trace disables private sign-in, uploaded sources and live inference in this mode and can display recorded synthetic examples from a completed local evaluation.
+### What visitors can do
 
-For future self-hosted inference, run a managed local sidecar or design a separate private service with audited authentication and data scope. The MVP does not expose a tunnel or browser-to-model connection.
+**Enter demo** loads the predefined records for 420 synthetic beneficiaries and six cycles into a new isolated workspace. Visitors can rerun reconciliation, filter cases, view payment evidence, generate rules summaries, save notes, resolve cases, inspect the audit trail, export reports and try workload planning. Use fictional details in notes. The public API blocks private sign-in and both stages of manual file import. File preview, field mapping, private accounts and live local Ollama belong to the local installation.
 
-No hosted application is advertised. The reproducible release demo runs locally with the fixture data and can be shown with the screenshots in the README. For a short recording, show the overview, open a discrepancy, follow a source citation, generate a labelled summary, record feedback, then open the evaluation page to distinguish saved measurements from the live interaction.
+Each public demo cookie is secure, HTTP-only and first-party, with a one-hour lifetime. Use **User profile → End demo and discard changes**, then **Enter demo** for a clean workspace. The server discards the current workspace on exit and removes expired workspaces as new visitors enter. It caps active workspaces at 32 and gives each workspace five manual reconciliation runs in addition to its seed run. It also limits frequent demo entry and case writes.
+
+### Investigation guidance
+
+On each public case, **Generate rules summary** uses that case's evidence and relevant synthetic policy. **AI Evaluation** displays recorded Qwen outputs with their original synthetic holdout case IDs. The [product video](https://github.com/Giftedman1/trace/releases/download/v1.0.2/trace-demo.mp4) shows a fresh local Qwen response, and [Local AI setup](LOCAL_AI_SETUP.md) explains how to generate one on your own installation.

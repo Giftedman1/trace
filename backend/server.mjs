@@ -7,7 +7,7 @@ import { analyze, optimize, policies, providerStatus } from '../intelligence/ind
 import { openStore, atomic, fetchSources } from './store.mjs';
 import { amountString, appError, csvText, getImportKind, importKinds, maxUpload, normalizeTransactionStatus } from './imports.mjs';
 import { writeWorkbook } from './workbook.mjs';
-import { addEvent, audit, closed, createWorkspace, demoInvestigators, fetchResults, getCase, getRuns, hasManualImports, listAudit, listCases, now, runReconciliation, statuses } from './repository.mjs';
+import { addEvent, audit, closed, createWorkspace, demoInvestigators, fetchResults, getCase, getRuns, hasManualImports, listAudit, listCases, now, removeDemoWorkspace, runReconciliation, statuses } from './repository.mjs';
 import { dashboard, dateMatch, filteredCases, page, reportRows, scopedTransactions } from './dashboard.mjs';
 import { clearSession, loadAccounts, readSession, requireRole, setSession, verifyOrigin, verifyPassword } from './security.mjs';
 import { changeCase, commitImport, createPreview, importHistory, rejectedRecords } from './workflows.mjs';
@@ -20,6 +20,9 @@ const contentTypes = { '.css': 'text/css', '.js': 'text/javascript', '.html': 't
 const allowedEvidenceRoles = ['administrator', 'investigator'];
 const keyPattern = /^TRC-[AT]-(?:[a-zA-Z0-9_.-]|%[\dA-F]{2}){1,80}$/;
 const datePattern = /^20\d\d-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/;
+const publicDemoLifetimeMs = 60 * 60 * 1000;
+const publicDemoWorkspaceLimit = 32;
+const publicDemoRunLimit = 6;
 
 function send(res, status, mime, content) {
   res.statusCode = status;
@@ -94,9 +97,10 @@ export function createTraceServer(options = {}) {
   const publicDemo = options.publicDemo ?? process.env.TRACE_PUBLIC_DEMO === 'true';
   const aiEnv = publicDemo ? { AI_ENABLED: 'false', AI_PROVIDER: 'ollama' } : options.aiEnv ?? process.env;
   const seedSize = options.demoSize ?? Math.max(10, Math.min(10_000, Number(process.env.TRACE_DEMO_SIZE) || 420));
-  const accounts = options.accounts ?? loadAccounts(process.env.TRACE_ACCOUNTS);
+  const accounts = publicDemo ? [] : options.accounts ?? loadAccounts(process.env.TRACE_ACCOUNTS);
   const secureCookie = options.secureCookie ?? process.env.TRACE_SECURE_COOKIE === 'true';
-  const trustedOrigin = (options.trustedOrigin ?? process.env.TRACE_ORIGIN)?.trim() || undefined;
+  const trustedOrigin = (options.trustedOrigin ?? process.env.TRACE_ORIGIN)?.trim() ||
+    (publicDemo ? process.env.RENDER_EXTERNAL_URL?.trim() || undefined : undefined);
   const configuredDirectory = options.frontendDir ?? process.env.TRACE_FRONTEND_DIR;
   const frontendDirectory = configuredDirectory ? resolve(configuredDirectory) : ['frontend/out', 'frontend/public'].map(name => resolve(root, name)).find(path => existsSync(resolve(path, 'index.html')));
   const privateOrganisation = options.organisation ?? process.env.TRACE_ORGANISATION ?? 'Trace Workspace';
@@ -105,10 +109,10 @@ export function createTraceServer(options = {}) {
   const generateAssessment = options.analyze ?? analyze;
   const rateLimits = new Map();
 
-  function limit(req, route, maximum) {
+  function limit(scope, route, maximum) {
     const time = Date.now();
     if (rateLimits.size > 1_000) for (const [key, value] of rateLimits) if (value.until < time) rateLimits.delete(key);
-    const key = `${route}:${req.socket.remoteAddress}`;
+    const key = `${route}:${scope}`;
     const previous = rateLimits.get(key);
     if (!previous || previous.until < time) rateLimits.set(key, { count: 1, until: time + 60_000 });
     else if (++previous.count > maximum) throw appError(429, 'Too many attempts. Try again in one minute.');
@@ -116,10 +120,18 @@ export function createTraceServer(options = {}) {
 
   function startDemo(req, res) {
     if (!demoEnabled) throw appError(403, 'Demonstration access is disabled.');
-    limit(req, 'demo', 12);
+    limit(req.socket.remoteAddress, 'demo', 12);
+    if (publicDemo) {
+      const expired = db.prepare(`SELECT id FROM workspaces WHERE synthetic = 1 AND NOT EXISTS
+        (SELECT 1 FROM sessions WHERE workspace = workspaces.id AND expires_at > ?)`).all(Date.now());
+      for (const entry of expired) removeDemoWorkspace(db, entry.id);
+      if (db.prepare('SELECT count(*) AS count FROM workspaces WHERE synthetic = 1').get().count >= publicDemoWorkspaceLimit) {
+        throw appError(503, 'The demonstration is at capacity. Try again later.');
+      }
+    }
     const demo = { workspace: randomUUID(), username: 'Demo reviewer', role: 'administrator', demo: true };
     createWorkspace(db, demo, seedSize);
-    return setSession(db, res, demo, secureCookie);
+    return setSession(db, res, demo, secureCookie, publicDemo ? publicDemoLifetimeMs : undefined);
   }
 
   const organisation = user => user.demo ? 'Trace Demonstration Organisation' : privateOrganisation;
@@ -148,7 +160,7 @@ export function createTraceServer(options = {}) {
     }
     if (route === 'POST /api/auth/login') {
       if (publicDemo) throw appError(403, 'Private sign-in is disabled in the public demonstration.');
-      limit(req, 'login', 8);
+      limit(req.socket.remoteAddress, 'login', 8);
       const input = await body(req);
       const account = typeof input.username === 'string' ? accounts.find(entry => entry.username === input.username) : undefined;
       if (!verifyPassword(input.password, account?.passwordHash)) throw appError(401, 'The username or password is invalid.');
@@ -159,11 +171,12 @@ export function createTraceServer(options = {}) {
       return json(res, 200, { user: { username: user.username, role: user.role }, demo: false });
     }
     if (route === 'POST /api/auth/logout') {
+      if (publicDemo && user) removeDemoWorkspace(db, user.workspace);
       clearSession(db, res, user, secureCookie);
       return json(res, 200, { success: true });
     }
     if (!user && route === 'GET /api/meta') {
-      if (params.get('requireSession') === '1' || !demoEnabled) return json(res, 401, { error: 'Sign in or enter the demonstration environment.', demoEnabled, publicDemo });
+      if (params.get('requireSession') === '1' || !demoEnabled || publicDemo) return json(res, 401, { error: 'Sign in or enter the demonstration environment.', demoEnabled, publicDemo });
       user = startDemo(req, res);
     }
     if (!user) throw appError(401, 'Sign in or enter the demonstration environment.');
@@ -203,8 +216,12 @@ export function createTraceServer(options = {}) {
       case 'GET /api/reconciliation': return json(res, 200, { items: getRuns(db, user) });
       case 'POST /api/reconciliation/run': {
         requireRole(user, 'administrator');
+        if (publicDemo) limit(user.workspace, 'reconciliation', 4);
         const input = await body(req);
         if (input.asOf && (!datePattern.test(input.asOf) || Number.isNaN(Date.parse(input.asOf)) || new Date(input.asOf).toISOString().slice(0, 10) !== input.asOf)) throw appError(422, 'Enter a valid YYYY-MM-DD reconciliation date.');
+        if (publicDemo && db.prepare('SELECT count(*) AS count FROM reconciliation_runs WHERE workspace = ?').get(user.workspace).count >= publicDemoRunLimit) {
+          throw appError(429, 'This demonstration workspace has reached its reconciliation run limit. End the demo and enter again for a fresh workspace.');
+        }
         return json(res, 201, atomic(db, () => runReconciliation(db, user, { asOf: input.asOf || undefined })));
       }
       case 'GET /api/imports':
@@ -274,12 +291,15 @@ export function createTraceServer(options = {}) {
       const id = decodeURIComponent(encoded);
       if (!keyPattern.test(id)) throw appError(404, 'Investigation case was not found.');
       if (req.method === 'GET' && !action) return json(res, 200, getCase(db, user, id));
-      if (req.method === 'POST' && action === 'actions') return json(res, 200, changeCase(db, user, id, await body(req), users(user)));
+      if (req.method === 'POST' && action === 'actions') {
+        if (publicDemo) limit(user.workspace, 'actions', 30);
+        return json(res, 200, changeCase(db, user, id, await body(req), users(user)));
+      }
       if (req.method === 'POST' && action === 'analysis') {
         const input = await body(req);
         if (input.regenerate !== undefined && typeof input.regenerate !== 'boolean') throw appError(422, 'regenerate must be boolean.');
         const item = getCase(db, user, id);
-        limit(req, 'analysis', 30);
+        limit(publicDemo ? user.workspace : req.socket.remoteAddress, 'analysis', 30);
         const controller = new AbortController();
         const cancel = () => controller.abort();
         res.once('close', cancel);

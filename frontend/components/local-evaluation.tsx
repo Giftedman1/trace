@@ -111,11 +111,15 @@ export function LocalEvaluation() {
               <EntryFields record={row.expected}/></details></td><td>{row.finalOutcome}</td></tr>)}
         </tbody></table></div>
       </> : <Empty title="No failed attempts in this run"/>}
-      {report.examples?.map(row => <details className="evidence-record" key={row.id}>
-        <summary>Recorded example · {row.id} · {pretty(row.stratum)}</summary>
-        <h3>Rules baseline</h3><p className="policy-text">{row.baseline}</p>
-        <h3>Historical local inference</h3><p className="policy-text">{row.local}</p>
-      </details>)}
+      {!!report.examples?.length && <>
+        <h3>Recorded local Qwen examples</h3>
+        <p>Each comparison comes from its own synthetic holdout case in the completed evaluation.</p>
+        {report.examples.map(row => <details className="evidence-record" key={row.id}>
+          <summary>Recorded example · {row.id} · {pretty(row.stratum)}</summary>
+          <h3>Rules baseline</h3><p className="policy-text">{row.baseline}</p>
+          <h3>Recorded local Qwen output</h3><p className="policy-text">{row.local}</p>
+        </details>)}
+      </>}
     </div>}
   </Section>;
 }

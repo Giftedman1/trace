@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: trace-reconciliation
+    runtime: docker
+    plan: free
+    branch: main
+    autoDeployTrigger: checksPass
+    healthCheckPath: /health
+    envVars:
+      - key: TRACE_DEMO
+        value: 'true'
+      - key: TRACE_PUBLIC_DEMO
+        value: 'true'
+      - key: TRACE_DEMO_SIZE
+        value: '420'
+      - key: TRACE_SECURE_COOKIE
+        value: 'true'
+      - key: TRACE_DB
+        value: /app/data/runtime/public-demo.sqlite
+      - key: AI_ENABLED
+        value: 'false'
+      - key: AI_ALLOW_CLOUD
+        value: 'false'

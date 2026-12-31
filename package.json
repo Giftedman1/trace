@@ -8,7 +8,7 @@
     "start": "node --env-file-if-exists=.env backend/server.mjs",
     "build": "npm --prefix frontend run build",
     "test": "node --test backend/tests/*.test.mjs tests/*.test.mjs",
-    "test:browser": "node tests/browser.e2e.mjs",
+    "test:browser": "node tests/browser.e2e.mjs && node tests/public-demo.e2e.mjs",
     "data:quick": "node scripts/generate-data.mjs",
     "data:full": "node scripts/generate-data.mjs --size 10000 --out data/synthetic/full",
     "evaluate": "node scripts/evaluate.mjs",
