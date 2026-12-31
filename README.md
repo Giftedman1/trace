@@ -1,116 +1,211 @@
-# Trace
+# TRACE
 
-**Every payment accounted for.**
+**AI-assisted payment reconciliation and financial investigation for humanitarian programmes**
 
-Trace is a payment reconciliation and investigation decision-support system for humanitarian financial assistance. It helps programme finance teams, nonprofit operations staff and auditors compare approved disbursements with payment-provider records, identify exceptions, and document evidence and decisions. The demonstration uses a fictional cash assistance programme in Nigeria.
+TRACE helps programme finance teams reconcile approved assistance with payment-provider records, investigate discrepancies and document decisions. It combines deterministic reconciliation, local language model inference, policy retrieval and human oversight in one workspace.
 
-![Trace overview with reconciliation metrics and charts](docs/screenshots/overview.png)
+[![Verification](https://github.com/Giftedman1/trace/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/Giftedman1/trace/actions/workflows/test.yml)
+[![Release](https://img.shields.io/github/v/release/Giftedman1/trace)](https://github.com/Giftedman1/trace/releases/latest)
+[![Local inference with Ollama](https://img.shields.io/badge/local%20inference-Ollama-236851)](docs/LOCAL_AI_SETUP.md)
 
-Field operations can receive approvals, transfer batches, confirmations and complaints in separate files. A missing or ambiguous record may reflect a retry, a reversed transfer, an authorised instalment or incomplete evidence. Trace calculates and prioritises those differences while preserving the records needed for an investigator to decide what happened.
+[Watch demo](#watch-demo) · [Architecture](#architecture) · [Evaluation results](#evaluation-results) · [Local AI setup](docs/LOCAL_AI_SETUP.md) · [Documentation](#documentation) · [Getting started](#getting-started)
 
-## Evaluation at a glance
+## Watch demo
 
-| Evidence | Result |
+[![TRACE product demonstration showing the synthetic financial overview](docs/media/trace-demo-thumbnail.png)](https://github.com/Giftedman1/trace/releases/download/v1.0.2/trace-demo.mp4)
+
+[Watch the three-minute product demonstration](https://github.com/Giftedman1/trace/releases/download/v1.0.2/trace-demo.mp4). This captioned MP4 is a GitHub Release download. [Transcript and recording steps](docs/PRODUCT_DEMO.md)
+
+## The problem
+
+Approvals, settlements and complaints can arrive in separate spreadsheets. A missing row can represent an unpaid beneficiary or an incomplete export. A repeated transfer reference might be a duplicated row, while two separate transactions could be an authorised instalment or a successful retry after failure. Reversals add another check before a payment can be counted.
+
+A provider success flag can coexist with a later reversal or a beneficiary complaint. Matching totals can also conceal individual shortages and overpayments that offset each other. Programme teams need case-level evidence before they estimate outstanding exposure or decide what action to take.
+
+## What TRACE does
+
+| Capability | Operational use |
 | --- | --- |
-| Synthetic reconciliation | Both exact and approximate modes had binary F1 of 1.00. Candidate recall rose from 41.35% to 100% across 104 tagged links. |
-| Frozen local-model holdout | 38/60 responses passed first-pass validation, and all 60 passed after at most one retry. Median latency was 9.76 s and P95 was 24.39 s. |
-| Blinded AI-assisted, human-reviewed comparison | Rules scored **502/700 (71.71%)**. Local Qwen with retrieval and validation scored **512/700 (73.14%)**. |
-| Separate blinded preference selections | Rules received 6/20 (30%). The Qwen system received 14/20 (70%), including 8 of the 12 cases with equal numerical totals. |
+| Ingestion and validation | Preview and map CSV or XLSX fields, inspect warnings and rejections, and confirm batch imports. Duplicate source records are checked. |
+| Reconciliation | Calculate expected and confirmed amounts in integer kobo. Handle supported retries, reversals, fees, duplicate exports and authorised instalments. |
+| Exceptions and matching | Flag missing, short, excess, pending and ambiguous payments. Suggest approximate approval links for human review. |
+| Investigation workspace | Prioritise cases by exposure, age and other factors. Inspect linked approvals, transactions, confirmations and complaints. |
+| Local AI assistance | Rank case observations and verification options using the available policy sections. Validate selections before rendering the summary. |
+| Review and audit | Assign cases, record notes or recoveries, change status and retain a history of actions. |
+| Reporting and workload | Compare queue strategies for available reviewer hours and export filtered reports to CSV, XLSX or print-ready HTML. |
 
-The 20-case review used synthetic records. The Qwen system scored higher on accuracy, clarity, uncertainty and usefulness. Rules scored higher on actionability and completeness, and relevance tied. These are descriptive system-level findings. The experiment does not isolate the effect of the model or establish statistical superiority or field impact. [Human review methodology and full results](docs/HUMAN_EVALUATION.md)
+The demo uses **420 synthetic beneficiaries across six payment cycles**. The project has **37 automated tests**. Separate evaluations used **60 live local-model cases** and **20 blinded synthetic cases**, with **40 reviewed responses and 280 criterion ratings** in the latter.
 
-## Run locally
+### Walk through an investigation
 
-Install Node.js 22.14 or later, then run from the project root.
+Start with **Overview**, navigate to **Data Sources** to preview a batch, and run **Reconciliation**. Use **Investigations** to select an exception and compare the recorded difference with the original evidence. Record the next action, then check **Audit Log** or export a report.
+
+<details>
+<summary>See the reconciliation, investigation and reporting screens</summary>
+
+![Reconciliation history and exception counts](docs/screenshots/reconciliation.png)
+
+A reconciliation run refreshes matches and exceptions while preserving case review history.
+
+![Filterable investigation queue](docs/screenshots/investigation-queue.png)
+
+The queue brings category, priority, exposure and review status together.
+
+![Investigation with verified payment amounts and linked evidence](docs/screenshots/investigation.png)
+
+A reviewer can open the approval and provider records behind a financial difference.
+
+![Recorded investigator feedback](docs/screenshots/human-review.png)
+
+Feedback on an assessment is linked to its analysis record. The audit log captures review actions.
+
+![Reports and export controls](docs/screenshots/reporting.png)
+
+Report filters and export controls support a documented handoff.
+
+</details>
+
+## Applied AI
+
+TRACE sends a bounded set of case facts and relevant fictional policy sections to **Qwen2.5 1.5B Q4_K_M** through loopback Ollama. The request omits beneficiary names, original record identifiers, free-text complaints and investigator notes. The model selects and ranks allowed evidence and recommendations in structured JSON. Server checks require valid references, missing-evidence disclosure and human review. The ledger supplies the displayed amounts and other verified facts.
+
+![A genuine Qwen response in the investigation workspace](docs/screenshots/local-ai/assistant-live.png)
+
+The model can help a reviewer decide what to verify next. The deterministic engine owns reconciliation, and the reviewer owns the decision. An unavailable model or rejected response produces a labelled rules summary. Cached and historical analyses are identified separately.
+
+Local inference was explored to avoid external usage charges, control where inference runs, and support offline operation after installation. The Windows CPU run used about **1.86 GiB** peak worker working set and had **9.76 s** median accepted response latency. Small models still require memory, electricity, tooling and operating safeguards. [AI engine](docs/AI_ENGINE.md) · [Local setup](docs/LOCAL_AI_SETUP.md)
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Files["CSV and XLSX sources"] --> Import["Validate and import"]
+    Browser["Next.js workspace"] --> API["Node.js API"]
+    API --> Import
+    Import --> DB[("SQLite")]
+    DB --> Match["Deterministic reconciliation"]
+    Match --> Cases["Exceptions and case evidence"]
+    Cases --> Policy["Relevant programme policies"]
+    Policy --> Ollama["Local Ollama inference"]
+    Ollama --> Verify["Validate selections"]
+    Verify -->|Accepted| Review["Investigator review"]
+    Cases --> Rules["Rule-based summary"]
+    Verify -->|Rejected or unavailable| Rules
+    Rules --> Review
+    Review --> Audit["Case actions and audit history"]
+    Audit --> DB
+    API --> Review
+```
+
+### Engineering decisions
+
+- **Integer kobo** keeps amounts exact and reproducible. Current workflows use NGN.
+- **Exact and approximate matching** separate confident source links from suggestions that require review. Ambiguity can still create additional investigation work.
+- **Policy retrieval and bounded output** keep guidance connected to the case. The selectable schema reduces unsupported claims while limiting how freely the model can explain unusual cases.
+- **Fallback and persistent review history** let investigators continue when inference fails. SQLite keeps the demo easy to start and suits a single-instance design.
+- **Human authority** keeps notes, evidence requests, resolutions and payment interpretations with the investigator. TRACE distinguishes provisional exposure from verified recoveries.
+
+[Architecture and data flow](docs/ARCHITECTURE.md) · [Reconciliation rules](docs/RECONCILIATION_ENGINE.md) · [Database](docs/DATABASE.md)
+
+## Evaluation results
+
+### 1. Reconciliation on synthetic records
+
+Exact and approximate modes both achieved **binary F1 of 1.00** on the tested simulator holdout. Candidate recall rose from **41.35% to 100%** across **104 tagged links**. F1 measures discrepancy detection on those constructed cases. Candidate recall measures how often the intended approval appeared among suggestions. [Reconciliation methodology](docs/EVALUATION.md)
+
+### 2. Frozen live-model holdout
+
+| Measure | Result |
+| --- | ---: |
+| Cases | 60 |
+| Accepted on first attempt | 38/60 |
+| Accepted after at most one retry | 60/60 |
+| Retries | 22 |
+| Evidence gaps identified in accepted outputs | 31/31 |
+| Invalid evidence references in raw attempts | 0/191 |
+| Median / P95 accepted latency | 9.76 s / 24.39 s |
+| External inference charges | $0 |
+
+Acceptance means the output passed TRACE's structured selection and evidence checks. The deterministic renderer supplied the amounts. Investigative accuracy in the field remains unmeasured. [Frozen report and reproduction guide](docs/LIVE_AI_EVALUATION.md)
+
+### 3. Blinded investigation comparison
+
+The **AI-assisted, human-reviewed** comparison evaluated two saved responses per case for **20 synthetic cases**. The Qwen arm included retrieval and validation, so the study compares the two configured systems.
+
+| Criterion | Deterministic baseline | Local Qwen system |
+| --- | ---: | ---: |
+| Accuracy | 62% | 68% |
+| Clarity | 76% | 77% |
+| Relevance | 77% | 77% |
+| Actionability | 81% | 76% |
+| Uncertainty | 62% | 68% |
+| Completeness | 82% | 80% |
+| Usefulness | 62% | 66% |
+| **Overall** | **502/700 (71.71%)** | **512/700 (73.14%)** |
+| **Separate preference selection** | **6/20 (30%)** | **14/20 (70%)** |
+
+Local Qwen scored higher in 6 cases, rules in 2, and 12 case totals tied. Qwen was preferred in 8 of the 12 ties. Qwen scored higher on accuracy, clarity, uncertainty and usefulness, while rules scored higher on actionability and completeness. A future hybrid could preserve the baseline's procedural coverage while selectively using model ranking. This descriptive sample does not establish statistical superiority or humanitarian impact. [Human review methodology and score definitions](docs/HUMAN_EVALUATION.md)
+
+## Responsible use
+
+TRACE minimises model inputs, checks evidence and policy references, renders verified facts deterministically, and records investigator decisions. These controls support traceability without removing the need for data governance, access control or independent verification. Use the fictional demonstration data for the public workflow. [Security considerations](docs/SECURITY.md) · [AI limitations](docs/AI_LIMITATIONS.md)
+
+## Technology stack
+
+| Layer | Implementation |
+| --- | --- |
+| Frontend | Next.js App Router, React, TypeScript, Tailwind CSS, Recharts, Lucide |
+| Backend | Node.js 22, same-origin HTTP API, CSV and XLSX validation and exports |
+| Database | SQLite via `node:sqlite` |
+| Reconciliation | Deterministic JavaScript rules, exact identifiers and reviewable approximate suggestions |
+| AI | Native Ollama loopback adapter, Qwen2.5 1.5B Q4_K_M, synthetic policy retrieval and schema validation |
+| Testing and CI | Node test runner, TypeScript, Playwright, GitHub Actions |
+| Deployment | Local Node process or Docker Compose, with an optional synthetic-only public demo configuration |
+
+## Getting started
+
+Install **Node.js 22.14 or later** and npm.
 
 ```sh
+git clone https://github.com/Giftedman1/trace.git
+cd trace
+npm ci
 npm ci --prefix frontend
 npm run build
 npm start
 ```
 
-Open [Trace](http://localhost:8000/) and select **Enter demo**. The demo opens an isolated workspace with 420 synthetic beneficiaries, six payment cycles and a completed reconciliation run. Use the [API reference](http://localhost:8000/api/docs), [OpenAPI definition](http://localhost:8000/api/openapi.json) or [health check](http://localhost:8000/health) when developing.
+Open [localhost:8000](http://localhost:8000/) and select **Enter demo**. The local API reference is at [localhost:8000/api/docs](http://localhost:8000/api/docs). Defaults start a loopback instance with a synthetic demo and rule-based summaries. To change settings, copy `.env.example` to `.env`.
 
-For containers, use `docker compose up --build`. See [deployment](docs/DEPLOYMENT.md) for SQLite persistence and Render configuration. The application runs without a paid account or AI credentials.
+For Docker, run `docker compose up --build`. The provided Compose service binds the demo to loopback. Docker packaging is documented separately from the verified local Node and Linux CI paths. [Deployment guide](docs/DEPLOYMENT.md)
 
-## Demonstrate the workflow
+For optional local AI, install Ollama, serve it on `127.0.0.1:11434` with `OLLAMA_NO_CLOUD=1`, and run `ollama pull qwen2.5:1.5b`. Set `AI_ENABLED=true`, `AI_PROVIDER=ollama`, `AI_MODEL=qwen2.5:1.5b` and `AI_ALLOW_CLOUD=false` in `.env`, then run `npm run ai:check` and restart TRACE. [Platform-specific setup](docs/LOCAL_AI_SETUP.md)
 
-1. Use **Overview** to check approved and net confirmed disbursement, reconciliation rate, unresolved exposure and open cases.
-2. In **Data Sources**, upload and commit the training [beneficiaries](data/templates/demo-beneficiaries.csv), [approvals](data/templates/demo-approvals.csv) and [provider transactions](data/templates/demo-transactions.csv), in that order. Review accepted and rejected rows before committing.
-3. Run **Reconciliation**, then search **Investigations** for `TRAIN-APPROVAL`. The new cases demonstrate a ₦5,000.25 underpayment and a ₦30,000.00 missing payment.
-4. Inspect the approval and provider evidence. Generate a summary, record an investigation note and resolve a case with a reason. Check the updated dashboard and audit entries.
-5. Compare staffing options under **Workload planner**. Export CSV, XLSX or print-ready HTML from **Reports**.
-
-More detail is in the [user guide](docs/USER_GUIDE.md). View the [investigation screenshot](docs/screenshots/investigation.png) and [mobile overview](docs/screenshots/mobile.png).
-
-## Architecture
-
-Next.js App Router, React, TypeScript, Tailwind CSS, Recharts and Lucide power the responsive workspace. A Node 22 REST service serves the static export and executes the API on the same origin. SQLite stores validated sources, sessions, run snapshots, cases, actions and audit events. The reconciliation and scoring engines can run independently from the browser and database.
-
-```mermaid
-flowchart LR
-    F[CSV and XLSX sources] --> V[Validate and import]
-    V --> D[(SQLite)]
-    D --> R[Deterministic reconciliation in kobo]
-    R --> E[Case evidence and policy guidance]
-    E --> L[Loopback Ollama or rules]
-    L --> C[Validate selections and render verified facts]
-    C --> H[Investigator review and audit]
-```
-
-Reconciliation allocates uniquely compatible payments, excludes duplicate exports from counted totals, and handles authorised fees, retries, instalments and reversals. Approximate links are suggestions for human confirmation. Outstanding exposure, confirmed payments and verified recoveries are tracked separately.
-
-The assistant sends bounded, redacted case facts and relevant fictional policy sections to Ollama. The model selects evidence and verification steps. Trace validates those selections and renders amounts from stored facts. Investigators can inspect citations, record feedback and determine the outcome. A rejected or unavailable model response falls back to a labelled rule-based summary.
-
-Local inference was explored to avoid usage-based API charges and keep inference data on the operator's machine. It can work offline once installed. The measured Windows CPU worker reached about 1.86 GiB peak working set, and local inference took longer than the rules path. [Local setup](docs/LOCAL_AI_SETUP.md)
-
-![Genuine local model analysis for a synthetic investigation](docs/screenshots/local-ai/assistant-live.png)
-
-| Area | Reference |
-| --- | --- |
-| Data flow and service boundaries | [Architecture](docs/ARCHITECTURE.md) |
-| Workspace scope, relations and constraints | [Database and ER diagram](docs/DATABASE.md) |
-| Matching, net payments, retries and exposure | [Reconciliation engine](docs/RECONCILIATION_ENGINE.md) |
-| Policy citations, structured outputs and fallback | [AI engine](docs/AI_ENGINE.md) |
-| Experiments and methodology | [Evaluation](docs/EVALUATION.md) |
-| Authentication and deployment boundaries | [Security](docs/SECURITY.md) · [Deployment](docs/DEPLOYMENT.md) |
-| Debugging, trade-offs and interview topics | [Technical walkthrough](docs/TECHNICAL_WALKTHROUGH.md) · [Decision log](docs/DECISION_LOG.md) |
-
-## Reproduce saved results
+### Testing and reproducibility
 
 ```sh
-npm run data:quick
-npm run data:full
+npm test
+npm run lint
+npm --prefix frontend run check
+npm exec -- playwright-core install chromium
+npm run test:browser
 npm run review:aggregate
 ```
 
-The data commands regenerate fictional source data, including the full 10,000-beneficiary, 60,000-approval fixture. The review command aggregates the published blinded-position scores and verified key without model inference. The archived holdout remains frozen. [Artifact manifest](evaluation/manifest.json)
+The browser suite exercises import, reconciliation, evidence inspection, feedback, review actions, reporting and the audit log. The aggregation command verifies the saved case mapping and reproduces the public human-review scores without inference. Use the [artifact manifest](evaluation/manifest.json) to inspect the frozen evaluation. New model runs are separate experiments. The public release excludes the original private scored workbook and raw reviewer comments.
 
-The original held-out synthetic report used seed 41087 and evaluated 9,000 approval and transaction decisions. Exact and approximate modes both had detection F1 of 1.00 at the binary discrepancy level. Top-three intended candidate recall rose from 41.35% to 100.00% across 104 tagged links. All 60 sampled deterministic summaries passed automated amount, reference and missing-evidence checks. The separate local benchmark records the current live inference status. [Local model results](evaluation/reports/LIVE_AI_EVALUATION.md)
+## Documentation
 
-Within a 16-hour capacity, the optimised strategy selected 32 cases covering ₦1.30 million of provisional exposure, compared with ₦0.56 million under FIFO, ₦1.60 million under highest exposure first and ₦1.345 million under highest priority first. The optimiser also reserved time for older cases. These are synthetic results and do not measure recovery. See the [generated benchmark report](data/evaluation/latest.json).
+| Topic | Guides |
+| --- | --- |
+| Operating TRACE | [User guide](docs/USER_GUIDE.md) · [Product demo](docs/PRODUCT_DEMO.md) · [AI demo](docs/AI_DEMO_GUIDE.md) |
+| Implementation | [Architecture](docs/ARCHITECTURE.md) · [Database](docs/DATABASE.md) · [Reconciliation](docs/RECONCILIATION_ENGINE.md) · [Technical walkthrough](docs/TECHNICAL_WALKTHROUGH.md) · [Decision log](docs/DECISION_LOG.md) |
+| Local AI | [Setup](docs/LOCAL_AI_SETUP.md) · [AI engine](docs/AI_ENGINE.md) · [Failure analysis](docs/AI_FAILURE_ANALYSIS.md) · [Limitations](docs/AI_LIMITATIONS.md) |
+| Evaluation | [Reconciliation experiments](docs/EVALUATION.md) · [Live model](docs/LIVE_AI_EVALUATION.md) · [Blinded review](docs/HUMAN_EVALUATION.md) · [Verified claims](docs/VERIFIED_PROJECT_CLAIMS.md) |
+| Release and deployment | [Release verification](docs/RELEASE_VERIFICATION.md) · [Deployment](docs/DEPLOYMENT.md) · [Security](docs/SECURITY.md) |
 
-## Configuration and tests
+## Limitations and roadmap
 
-For credential-free model inference, use the [local AI setup](docs/LOCAL_AI_SETUP.md) to run a loopback Ollama server. Trace checks the installed model and offers labelled rule-based fallback. The [local evaluation guide](docs/LIVE_AI_EVALUATION.md) covers smoke, pilot, a 60-case holdout, resume and report generation. [Current measured results](evaluation/reports/LIVE_AI_EVALUATION.md)
+The release supports one programme per instance, NGN payments and SQLite. Local inference has hardware and latency constraints. The tests and evaluations use synthetic data, and the blinded review has limited independent reviewer validation. Future work includes multi-organisation operation, managed identity, better evidence and review workflows, and independent evaluation on fresh holdout cases.
 
-The frozen live run passed 31/31 missing-evidence checks for accepted outputs and found 0 invalid selections among 191 raw evidence references. These checks measure structured grounding and deterministic rendering. [Measured live results](evaluation/reports/LIVE_AI_EVALUATION.md)
-
-Copy `.env.example` to `.env` if the defaults need changing. Key settings include `TRACE_DB`, `TRACE_DEMO`, `TRACE_DEMO_SIZE`, `TRACE_ACCOUNTS`, `TRACE_ORIGIN` and `TRACE_SECURE_COOKIE`. AI settings include `AI_ENABLED`, `AI_PROVIDER`, `OPENAI_API_KEY` and `OPENAI_MODEL`. For a local provider use `AI_LOCAL_BASE_URL` and `AI_LOCAL_MODEL`. See the environment template and [AI engine notes](docs/AI_ENGINE.md) for the provider conditions.
-
-```sh
-npm ci
-npm test
-npm run build
-npm run test:browser
-```
-
-The test suite covers accounting edge cases, imports, exports, access controls, audit actions, evidence validation and scheduling capacity. The browser script uses an in-memory API workspace, packaged frontend and Playwright. It can use installed Microsoft Edge on Windows or Chromium provisioned through Playwright.
-
-Release verification covers dependency installation from the lockfiles, 37 automated tests, TypeScript and syntax checks, a production export, desktop and mobile workflows, and a genuine local browser generation. Docker and Linux installation were unavailable on the verification host. [Release checks](docs/RELEASE_VERIFICATION.md)
-
-## Scope and roadmap
-
-The MVP supports one NGN programme per instance and uses SQLite. Private-workspace policy administration, multi-organisation support and managed identity remain future work. A promising hybrid would preserve deterministic safeguards and the rules system's actionability and completeness while using local inference selectively to rank and explain evidence. Field validation on authorised data and an independent reviewer study remain open. [Deployment and demonstration modes](docs/DEPLOYMENT.md)
-
-The project was built with AI-assisted development from the supplied product brief and prototype. The programme, participants, providers and policies in the demonstration are fictional. No deployment, customer relationship or field performance is claimed.
+All demonstration programmes, participants, payment providers and policies are fictional. TRACE has not been deployed in a live humanitarian programme, and no real-world operational impact is claimed.
