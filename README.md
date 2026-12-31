@@ -34,7 +34,11 @@ A provider success flag can coexist with a later reversal or a beneficiary compl
 | Review and audit | Assign cases, record notes or recoveries, change status and retain a history of actions. |
 | Reporting and workload | Compare queue strategies for available reviewer hours and export filtered reports to CSV, XLSX or print-ready HTML. |
 
-The demo uses **420 synthetic beneficiaries across six payment cycles**. The project has **37 automated tests**. Separate evaluations used **60 live local-model cases** and **20 blinded synthetic cases**, with **40 reviewed responses and 280 criterion ratings** in the latter.
+### Demonstration environment
+
+TRACE uses synthetic data to demonstrate realistic humanitarian payment reconciliation and investigation workflows without exposing sensitive beneficiary information.
+
+The demo includes **420 synthetic beneficiaries across six payment cycles**. Separate evaluations used **60 live local-model cases** and **20 blinded synthetic cases**, with **40 reviewed responses and 280 criterion ratings** in the latter.
 
 ### Walk through an investigation
 
@@ -206,6 +210,4 @@ The browser suite exercises import, reconciliation, evidence inspection, feedbac
 
 ## Limitations and roadmap
 
-The release supports one programme per instance, NGN payments and SQLite. Local inference has hardware and latency constraints. The tests and evaluations use synthetic data, and the blinded review has limited independent reviewer validation. Future work includes multi-organisation operation, managed identity, better evidence and review workflows, and independent evaluation on fresh holdout cases.
-
-All demonstration programmes, participants, payment providers and policies are fictional. TRACE has not been deployed in a live humanitarian programme, and no real-world operational impact is claimed.
+TRACE currently supports one programme per instance, NGN payments and SQLite. Local inference has hardware and latency constraints. The blinded review used a small synthetic sample with limited independent reviewer validation. Future work includes multi-organisation support, managed identity, improvements to evidence and review workflows, independent evaluation on fresh holdout cases, and field validation.
